@@ -20,6 +20,7 @@ import { Badge, Button, LinkButton, Card, Interactive3DCard } from '@/components
 import { UI_COPY } from '@/lib/i18n';
 import { useAuth } from '@/stores/authStore';
 import { BlurReveal } from '@/components/motion/StoryPrimitives';
+import { StaggeredText } from '@/components/motion/StaggeredText';
 import { LandingHero } from './landing/LandingHero';
 
 const ROADMAP_PHASES = [
@@ -119,8 +120,20 @@ export function LandingPage() {
       <section id="how-it-works" className="roam-section">
         <div className="roam-heading">
           <p className="roam-kicker">How it works</p>
-          <h2>Your commute in<br /><em>three simple steps.</em></h2>
-          <p>From the station gate to your last mile, choose the help you need.</p>
+          <h2>
+            <StaggeredText text="Your commute in" as="span" segmentBy="words" delay={35} duration={0.5} direction="bottom" blur />
+            <br />
+            <em><StaggeredText text="three simple steps." as="span" segmentBy="words" delay={40} duration={0.54} direction="bottom" blur /></em>
+          </h2>
+          <StaggeredText
+            text="From the station gate to your last mile, choose the help you need."
+            as="p"
+            segmentBy="words"
+            delay={22}
+            duration={0.46}
+            direction="bottom"
+            blur={false}
+          />
         </div>
         <div className="roam-steps">
           {[
@@ -129,12 +142,21 @@ export function LandingPage() {
             ['03', 'Report a condition', 'Describe a broken light or blocked footpath. Review the draft before sending it to the sandbox queue.', '/demo', 'Open Sentinel'],
           ].map(([number, title, detail, href, action], index) => <BlurReveal key={number} delay={index * 0.055}>
             <Card className="roam-step">
-            <span className="roam-number">{number}</span><h3>{title}</h3><p>{detail}</p>
+            <span className="roam-number">{number}</span>
+            <h3><StaggeredText text={title} as="span" segmentBy="words" delay={28} duration={0.44} direction="bottom" blur={false} /></h3>
+            <p>{detail}</p>
             {href.startsWith('#') ? <a href={href}>{action}<ArrowRight size={15}/></a> : <Link to={href}>{action}<ArrowRight size={15}/></Link>}
           </Card>
           </BlurReveal>)}
         </div>
-        <div className="roam-feature-heading"><p className="roam-kicker">Commuter toolkit</p><h2>For the streets<br /><em>you know by heart.</em></h2></div>
+        <div className="roam-feature-heading">
+          <p className="roam-kicker">Commuter toolkit</p>
+          <h2>
+            <StaggeredText text="For the streets" as="span" segmentBy="words" delay={35} duration={0.5} direction="bottom" blur />
+            <br />
+            <em><StaggeredText text="you know by heart." as="span" segmentBy="words" delay={40} duration={0.54} direction="bottom" blur /></em>
+          </h2>
+        </div>
         <div className="roam-features">
           <BlurReveal><Link className="roam-photo" to="/community"><img src="/pune-walk.webp" loading="lazy" alt="" /><span>Community walks <ArrowRight size={20}/></span></Link></BlurReveal>
           <BlurReveal delay={0.055}><Link className="roam-feature" to="/demo"><Sparkles aria-hidden="true"/><h3>From a field note to a civic report</h3><p>Use a photo and a description in English, Hindi or Marathi. Gemini drafts the observation when available. You review what gets submitted.</p><span>Try Sentinel <ArrowRight size={16}/></span></Link></BlurReveal>
