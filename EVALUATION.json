@@ -1,41 +1,41 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-02T18:29:00.462Z",
-  "baseCommit": "db46d08a2f5362b0df57508f5d09153ddfedf738",
-  "workingTree": "modified",
-  "lockfileSha256": "2408a9c2172f0733aa45bb41d9e71804761c74fb4a24931fdf85f4fb1835cdf3",
+  "generatedAt": "2026-12-06T11:51:58.704Z",
+  "baseCommit": "3d06a79f98659506749ade1b1893ee8f2f582473",
+  "workingTree": "clean",
+  "lockfileSha256": "fdd2fb0269cfb9a1ea9763c53efec268484311a9d19e9f3d0911cd6383f52476",
   "results": {
     "jest": {
       "status": "passed",
-      "passed": 65,
+      "passed": 78,
       "failed": 0,
       "skipped": 0,
       "command": "npm run test:coverage",
       "artifact": "artifacts/jest.json",
       "coverage": {
         "lines": {
-          "total": 3846,
-          "covered": 1878,
+          "total": 4332,
+          "covered": 2279,
           "skipped": 0,
-          "pct": 48.82
+          "pct": 52.6
         },
         "statements": {
-          "total": 4165,
-          "covered": 1981,
+          "total": 4698,
+          "covered": 2406,
           "skipped": 0,
-          "pct": 47.56
+          "pct": 51.21
         },
         "functions": {
-          "total": 586,
-          "covered": 241,
+          "total": 651,
+          "covered": 298,
           "skipped": 0,
-          "pct": 41.12
+          "pct": 45.77
         },
         "branches": {
-          "total": 1495,
-          "covered": 516,
+          "total": 1967,
+          "covered": 840,
           "skipped": 0,
-          "pct": 34.51
+          "pct": 42.7
         },
         "branchesTrue": {
           "total": 0,
@@ -75,23 +75,62 @@
     "performance": {
       "status": "measured",
       "lab": true,
+      "origin": "http://127.0.0.1:4175",
       "profile": "Lighthouse default mobile",
       "pages": {
+        "home": {
+          "route": "/",
+          "lighthouseVersion": "13.6.0",
+          "performanceScore": 0.85,
+          "accessibilityScore": 1,
+          "lcpMs": 4282,
+          "cls": 0,
+          "totalBlockingTimeMs": 77,
+          "jsTransferBytes": 248492
+        },
+        "demo": {
+          "route": "/demo",
+          "lighthouseVersion": "13.6.0",
+          "performanceScore": 0.85,
+          "accessibilityScore": 1,
+          "lcpMs": 4358,
+          "cls": 0,
+          "totalBlockingTimeMs": 0,
+          "jsTransferBytes": 278730
+        },
+        "evaluation": {
+          "route": "/evaluation",
+          "lighthouseVersion": "13.6.0",
+          "performanceScore": 0.98,
+          "accessibilityScore": 1,
+          "lcpMs": 2402,
+          "cls": 0.008408040790276058,
+          "totalBlockingTimeMs": 0,
+          "jsTransferBytes": 5541
+        },
         "prototype": {
+          "route": "/prototype",
           "lighthouseVersion": "13.6.0",
           "performanceScore": 0.99,
           "accessibilityScore": 1,
-          "lcpMs": 2254,
+          "lcpMs": 2253,
           "cls": 0.02128700681476055,
-          "totalBlockingTimeMs": 0
+          "totalBlockingTimeMs": 0,
+          "jsTransferBytes": 26356
+        }
+      },
+      "apiLatency": {
+        "/api/health": {
+          "status": 200,
+          "latencyMs": 2
         },
-        "evaluation": {
-          "lighthouseVersion": "13.6.0",
-          "performanceScore": 0.93,
-          "accessibilityScore": 1,
-          "lcpMs": 2252,
-          "cls": 0.1500614462938928,
-          "totalBlockingTimeMs": 0
+        "/api/ready": {
+          "status": 200,
+          "latencyMs": 1
+        },
+        "/api/prototype/state": {
+          "status": 200,
+          "latencyMs": 1
         }
       },
       "artifact": "artifacts/performance-summary.json"
