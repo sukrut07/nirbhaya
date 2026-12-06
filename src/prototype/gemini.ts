@@ -1,6 +1,6 @@
-import sharp from 'sharp';
 import { z } from 'zod';
 import { categories, draftSchema, Draft, locales, PrototypeError } from './workspace';
+import { normalizeGeminiModelName } from './sentinel-gemini';
 
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const imageFormats = { 'image/jpeg': 'jpeg', 'image/png': 'png', 'image/webp': 'webp' };
@@ -62,6 +62,8 @@ async function normalizeImage(image: NonNullable<DraftInput['image']>) {
     throw new PrototypeError(400, 'Use a valid JPEG, PNG or WebP image up to 2 MB.');
   }
   try {
+    // Lazy import avoids crashing serverless cold starts if sharp native bindings fail on unrelated routes.
+    const { default: sharp } = await import('sharp');
     const source = sharp(bytes, { failOn: 'warning', limitInputPixels: 16_000_000 });
     const metadata = await source.metadata();
     if (metadata.format !== imageFormats[image.mimeType] || (metadata.pages ?? 1) !== 1) throw new Error('Invalid image format');
@@ -74,8 +76,8 @@ async function normalizeImage(image: NonNullable<DraftInput['image']>) {
 }
 
 export function createGeminiProvider(key: string, configuredModel: string): DraftProvider {
-  const model = configuredModel.replace(/^models\//, '');
-  if (!/^[\w.-]+$/.test(model)) throw new Error('PROTOTYPE_GEMINI_MODEL must be a Gemini model ID.');
+  const model = normalizeGeminiModelName(configuredModel);
+  if (!model) throw new Error('PROTOTYPE_GEMINI_MODEL must be a Gemini model ID.');
 
   return async input => {
     const image = input.image ? await normalizeImage(input.image) : undefined;
@@ -83,7 +85,7 @@ export function createGeminiProvider(key: string, configuredModel: string): Draf
     try {
       response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key.trim() },
         signal: AbortSignal.timeout(12_000),
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: instructions }] },

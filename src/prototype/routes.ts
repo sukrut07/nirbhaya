@@ -4,6 +4,11 @@ import path from 'node:path';
 import rateLimit from 'express-rate-limit';
 import { z, ZodError } from 'zod';
 import { createGeminiProvider, DraftProvider, draftRequestSchema } from './gemini';
+import { createSentinelGeminiProvider, normalizeGeminiModelName, SentinelAnalyzeProvider } from './sentinel-gemini';
+import { retrievePublicContext } from './sentinel-context';
+import { executeIncidentAction } from './sentinel-policy';
+import { incidentActionExecuteSchema, sentinelAnalyzeRequestSchema } from './sentinel-schemas';
+import { buildSentinelIncident, runLiveGeminiSmoke } from './sentinel-service';
 import { FirestoreWorkspaceStore, MemoryWorkspaceStore, WorkspaceStore } from './store';
 import {
   actors, actorSchema, changeJourney, changeReport, deleteReport, draftSchema, journeyActionSchema,
@@ -41,19 +46,27 @@ const allowedFiles = new Map<string, string>([
 interface RouterOptions {
   store?: WorkspaceStore;
   provider?: DraftProvider | null;
+  sentinelProvider?: SentinelAnalyzeProvider | null;
   now?: () => number;
   secureCookie?: boolean;
   publicBaseUrl?: string;
   mountDashboardRoute?: boolean;
 }
 
-function publicOrigin(raw?: string): string | undefined {
-  if (!raw) return undefined;
-  const value = new URL(raw);
-  if (value.protocol !== 'https:' || value.username || value.password || value.pathname !== '/' || value.search || value.hash) {
-    throw new Error('PUBLIC_BASE_URL must be an HTTPS origin without a path.');
+function publicOrigin(raw?: string, strict = true): string | undefined {
+  const cleaned = raw?.trim().replace(/^["']|["']$/g, '');
+  if (!cleaned) return undefined;
+  try {
+    const value = new URL(cleaned);
+    if (value.protocol !== 'https:' || value.username || value.password || value.pathname !== '/' || value.search || value.hash) {
+      throw new Error('PUBLIC_BASE_URL must be an HTTPS origin without a path.');
+    }
+    return value.origin;
+  } catch (err) {
+    if (strict) throw err;
+    console.warn('Ignoring invalid PUBLIC_BASE_URL environment value.');
+    return undefined;
   }
-  return value.origin;
 }
 
 function workspaceId(req: Request) {
@@ -69,21 +82,33 @@ function asyncRoute(run: (req: Request, res: Response) => Promise<unknown>) {
 export function createPrototypeRouter(options: RouterOptions = {}) {
   const router = express.Router();
   const now = options.now ?? Date.now;
-  const base = publicOrigin(options.publicBaseUrl ?? process.env.PUBLIC_BASE_URL);
+  const base = options.publicBaseUrl !== undefined
+    ? publicOrigin(options.publicBaseUrl, true)
+    : publicOrigin(process.env.PUBLIC_BASE_URL, false);
   const secure = options.secureCookie ?? process.env.NODE_ENV === 'production';
-  const project = process.env.PROTOTYPE_FIRESTORE_PROJECT;
+  const project = process.env.PROTOTYPE_FIRESTORE_PROJECT?.trim();
   const store = options.store ?? (project ? new FirestoreWorkspaceStore(project) : new MemoryWorkspaceStore());
-  const key = process.env.GEMINI_API_KEY;
-  const model = process.env.PROTOTYPE_GEMINI_MODEL;
+  const key = process.env.GEMINI_API_KEY?.trim();
+  const validKey = key && !/placeholder|^test-/i.test(key) ? key : undefined;
+  const model = normalizeGeminiModelName(process.env.PROTOTYPE_GEMINI_MODEL);
   const provider = options.provider !== undefined ? options.provider
-    : key && !/placeholder|^test-/i.test(key) && model ? createGeminiProvider(key, model) : null;
+    : validKey && model ? createGeminiProvider(validKey, model) : null;
+  const sentinelProvider = options.sentinelProvider !== undefined ? options.sentinelProvider
+    : validKey && model ? createSentinelGeminiProvider(validKey, model) : null;
 
   function sendPage(res: Response, file: string) {
     res.sendFile(path.join(PUBLIC, 'prototype', file));
   }
 
   const stateResponse = (res: Response, workspace: Workspace, at: number) =>
-    res.json({ ...workspaceView(workspace, at), actors, aiAvailable: Boolean(provider), storage: store.mode });
+    res.json({
+      ...workspaceView(workspace, at),
+      actors,
+      aiAvailable: Boolean(provider || sentinelProvider),
+      sentinelAiAvailable: Boolean(sentinelProvider),
+      geminiModelConfigured: model,
+      storage: store.mode,
+    });
 
   const dashboardRoutes = options.mountDashboardRoute === false ? ['/prototype'] : ['/dashboard', '/prototype'];
   router.get(dashboardRoutes, (_req, res) => {
@@ -206,7 +231,7 @@ export function createPrototypeRouter(options: RouterOptions = {}) {
     if (req.method === 'POST' && !req.is('application/json')) return next(new PrototypeError(415, 'Send an application/json request.'));
     return next();
   });
-  api.use(express.json({ limit: '2800kb' }));
+  api.use(express.json({ limit: '7500kb' }));
 
   async function open(req: Request, res: Response) {
     const at = now();
@@ -232,6 +257,7 @@ export function createPrototypeRouter(options: RouterOptions = {}) {
   api.post('/reset', mutate((state) => {
     state.actor = 'resident';
     state.reports = [];
+    state.incidents = [];
     state.journey = null;
     delete state.privateNote;
     state.reportClockOffset = 0;
@@ -267,6 +293,112 @@ export function createPrototypeRouter(options: RouterOptions = {}) {
       if (!provider) throw new PrototypeError(503, 'Gemini is not configured for this sandbox. Continue with manual entry.');
       const output = await provider(draftRequestSchema.parse(req.body));
       return res.json({ draft: draftSchema.parse(output.draft), model: output.model });
+    })
+  );
+
+  api.get('/sentinel/incidents', asyncRoute(async (req, res) => {
+    const id = workspaceId(req);
+    if (!id) throw new PrototypeError(401, 'Open a sandbox workspace first.');
+    const at = now();
+    const { workspace } = await store.open(id, at);
+    return res.json({
+      incidents: workspace.actor === 'resident' ? (workspace.incidents ?? []) : [],
+      aiAvailable: Boolean(sentinelProvider),
+      storage: store.mode,
+    });
+  }));
+
+  const handleSentinelIntake = (allowManualFallback: boolean) => asyncRoute(async (req, res) => {
+    const at = now();
+    const id = workspaceId(req);
+    if (!id) throw new PrototypeError(401, 'Open a sandbox workspace first.');
+    const parsedInput = sentinelAnalyzeRequestSchema.parse(req.body);
+    const { workspace } = await store.open(id, at);
+    if (workspace.actor !== 'resident') {
+      throw new PrototypeError(403, 'Switch to the commuter account to analyze an incident.');
+    }
+    const incident = await buildSentinelIncident({
+      input: parsedInput,
+      workspace,
+      now: at,
+      provider: sentinelProvider,
+      allowManualFallback,
+    });
+    const updated = await store.change(id, at, (current) => {
+      if (current.actor !== 'resident') throw new PrototypeError(403, 'Switch to the commuter account to analyze an incident.');
+      current.incidents = current.incidents ?? [];
+      if (incident.requestId && current.incidents.some((item) => item.requestId === incident.requestId)) {
+        return;
+      }
+      if (current.incidents.length >= 25) {
+        current.incidents.shift();
+      }
+      current.incidents.push(incident);
+    });
+    return res.json({ incident, workspace: { ...workspaceView(updated, at), actors, aiAvailable: Boolean(provider || sentinelProvider), storage: store.mode } });
+  });
+
+  api.post(
+    '/sentinel/analyze',
+    rateLimit({ windowMs: 60_000, limit: 15, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Analysis limit reached. Use manual entry or wait a minute.' } }),
+    handleSentinelIntake(false)
+  );
+  api.post(
+    '/sentinel/manual',
+    rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Too many requests. Try again in a minute.' } }),
+    handleSentinelIntake(true)
+  );
+  api.post(
+    '/sentinel/incidents/:id/actions',
+    rateLimit({ windowMs: 60_000, limit: 40, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Too many action requests. Try again in a minute.' } }),
+    asyncRoute(async (req, res) => {
+      const at = now();
+      const id = workspaceId(req);
+      if (!id) throw new PrototypeError(401, 'Open a sandbox workspace first.');
+      const incidentId = idSchema.parse(req.params.id);
+      const actionInput = incidentActionExecuteSchema.parse(req.body);
+      const { workspace: preCheck } = await store.open(id, at);
+      const existingIncident = (preCheck.incidents ?? []).find((item) => item.id === incidentId);
+      const prefetchedFacilities =
+        actionInput.actionType === 'locate_nearby_assistance_facilities'
+          ? (await retrievePublicContext({
+              segment: actionInput.segment ?? existingIncident?.locationContext.segment ?? 'station_approach',
+            })).facilities
+          : undefined;
+      let resultPayload: unknown;
+      let resultMessage = 'Action recorded.';
+      let updatedIncident: unknown;
+      const persisted = await store.change(id, at, (current) => {
+        const outcome = executeIncidentAction({
+          workspace: current,
+          incidentId,
+          input: actionInput,
+          now: at,
+          prefetchedFacilities,
+        });
+        resultPayload = outcome.payload;
+        resultMessage = outcome.message;
+        updatedIncident = outcome.incident;
+      });
+      return res.json({
+        incident: updatedIncident,
+        message: resultMessage,
+        payload: resultPayload ?? null,
+        workspace: { ...workspaceView(persisted, at), actors, aiAvailable: Boolean(provider || sentinelProvider), storage: store.mode },
+      });
+    })
+  );
+  api.delete('/sentinel/incidents/:id', mutate((state, req) => {
+    if (state.actor !== 'resident') throw new PrototypeError(403, 'Switch to the commuter account to delete an incident.');
+    const incidentId = idSchema.parse(req.params.id);
+    state.incidents = (state.incidents ?? []).filter((item) => item.id !== incidentId);
+  }));
+  api.post(
+    '/sentinel/smoke',
+    rateLimit({ windowMs: 60_000, limit: 4, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Smoke probe rate-limited. Wait a minute.' } }),
+    asyncRoute(async (_req, res) => {
+      const smoke = await runLiveGeminiSmoke(validKey, model ?? undefined);
+      return res.status(smoke.ok ? 200 : smoke.configured ? 503 : 200).json(smoke);
     })
   );
 

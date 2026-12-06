@@ -4,6 +4,7 @@
     "app": {
       "root": ".",
       "framework": "express",
+      "runtime": "nodejs22.x",
       "entrypoint": "src/app.ts",
       "installCommand": "npm ci",
       "buildCommand": "npm run build",
@@ -18,7 +19,13 @@
       "framework": "vite",
       "installCommand": "npm ci --include=dev",
       "buildCommand": "VITE_SAME_ORIGIN_API=true npm run build",
-      "outputDirectory": "dist"
+      "outputDirectory": "dist",
+      "rewrites": [
+        {
+          "source": "/((?!assets/|evidence/|prototype-assets/|.*\\..*).*)",
+          "destination": "/index.html"
+        }
+      ]
     }
   },
   "rewrites": [

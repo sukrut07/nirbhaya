@@ -137,6 +137,13 @@ describe('Phase 1: Backend Architecture & Auth Module Tests', () => {
       expect(res.body.data.status).toBe('healthy');
     });
 
+    it('reports /api/system/status without crashing when Firestore ADC is unconfigured', async () => {
+      const res = await request(defaultApp).get('/api/system/status');
+      expect(res.status).toBe(200);
+      expect(res.body.api).toBe('verified');
+      expect(['verified', 'unconfigured', 'failed']).toContain(res.body.database);
+    });
+
     it('exports default Express app and enforces same-origin forwarded host vs unauthorized CORS', async () => {
       expect(defaultApp).toBe(app);
 

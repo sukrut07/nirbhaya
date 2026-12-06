@@ -332,12 +332,153 @@ export interface PrototypeSubmission extends PrototypeDraft {
   retentionHours: 1 | 2;
 }
 
+export type SentinelInputModality = 'text' | 'audio' | 'image' | 'multimodal';
+export type SentinelIncidentCategory =
+  | 'reported_stalking_or_following'
+  | 'physical_threats'
+  | 'digital_harassment'
+  | 'infrastructure_hazards'
+  | 'mobility_disruption'
+  | 'emergency_assistance'
+  | 'accessibility_barriers'
+  | 'unknown';
+export type SentinelUrgency = 'low' | 'moderate' | 'high' | 'critical' | 'unknown';
+export type SentinelVerificationStatus =
+  | 'unverified_claim'
+  | 'media_validated'
+  | 'partially_corroborated'
+  | 'independently_corroborated'
+  | 'insufficient_evidence'
+  | 'conflicting_or_stale';
+export type SentinelActionType =
+  | 'open_emergency_dialer_112'
+  | 'prepare_trusted_contact_message'
+  | 'share_location_authorized_contacts'
+  | 'locate_nearby_assistance_facilities'
+  | 'generate_private_incident_record'
+  | 'submit_civic_observation'
+  | 'download_emergency_packet';
+
+export interface SentinelEvidenceReference {
+  id: string;
+  modality: 'text' | 'audio' | 'image' | 'location' | 'context';
+  provenance: string;
+  integrityVerified: boolean;
+  format?: string;
+  byteLength?: number;
+  sha256Prefix?: string;
+  exifStripped?: boolean;
+  timestampAvailable: boolean;
+  details: string;
+}
+
+export interface SentinelProposedAction {
+  actionType: SentinelActionType;
+  title: string;
+  explanation: string;
+  permissionRequirement: string;
+  permitted: boolean;
+  blockedReason?: string;
+  deliveryMode: 'real_device_handoff' | 'real_persistent_sandbox' | 'simulated_notification';
+  status: 'proposed' | 'blocked_permission' | 'executed' | 'acknowledged';
+  executedAt?: number;
+  executionResult?: string;
+}
+
+export interface SentinelIncident {
+  id: string;
+  requestId?: string;
+  inputModality: SentinelInputModality;
+  detectedLanguage: 'en' | 'mr' | 'hi' | 'mixed' | 'unknown';
+  transcription: string | null;
+  incidentCategory: SentinelIncidentCategory;
+  userIntent: string;
+  summary: string;
+  observations: string[];
+  reportedClaims: string[];
+  evidenceReferences: SentinelEvidenceReference[];
+  unknownInformation: string[];
+  reportedUrgency: SentinelUrgency;
+  locationContext: {
+    consentGranted: boolean;
+    segment: PrototypeSegment | null;
+    gpsStatus: 'fresh' | 'stale' | 'coarse' | 'missing' | 'consent_withheld';
+    accuracyMeters: number | null;
+    latitudeQuantized: number | null;
+    longitudeQuantized: number | null;
+    capturedAt: number | null;
+  };
+  verificationStatus: SentinelVerificationStatus;
+  verificationChecks: {
+    mediaFormatValid: boolean;
+    exifMetadataStripped: boolean;
+    timestampAvailable: boolean;
+    gpsFreshness: 'fresh' | 'stale' | 'coarse' | 'missing' | 'consent_withheld';
+    duplicateDetected: boolean;
+    corroboratingReportCount: number;
+    expiredRelatedReportCount: number;
+    conflictingSignalsDetected: boolean;
+  };
+  epistemicSeparation: {
+    userReportedInformation: string[];
+    extractedObservations: string[];
+    validatedMetadata: string[];
+    independentlyCorroboratedInformation: string[];
+    unverifiedAllegations: string[];
+    unknownInformation: string[];
+  };
+  proposedActions: SentinelProposedAction[];
+  aiMetadata: {
+    provider: 'gemini' | 'manual';
+    model: string | null;
+    latencyMs: number | null;
+    promptTokenCount: number | null;
+    candidatesTokenCount: number | null;
+  };
+  disclaimer: string;
+  createdAt: number;
+  executedActionIds: string[];
+}
+
+export interface SentinelAnalyzeInput {
+  requestId?: string;
+  text?: string;
+  locale: SupportedLocale;
+  audio?: {
+    mimeType: 'audio/webm' | 'audio/mp4' | 'audio/ogg' | 'audio/wav' | 'audio/mpeg';
+    data: string;
+    durationSeconds: number;
+    capturedAt?: number;
+  };
+  image?: {
+    mimeType: 'image/jpeg' | 'image/png' | 'image/webp';
+    data: string;
+    capturedAt?: number;
+    sourceHint?: 'camera_photo' | 'uploaded_image' | 'message_screenshot';
+  };
+  locationContext?: {
+    consentGranted: boolean;
+    latitude?: number;
+    longitude?: number;
+    accuracyMeters?: number;
+    capturedAt?: number;
+    segment?: PrototypeSegment;
+  };
+  contextHints?: {
+    weatherSummary?: string;
+    communityNote?: string;
+  };
+}
+
 export interface PrototypeWorkspaceState {
   actor: 'resident' | 'neighbour' | 'officer' | 'reviewer' | 'outsider' | 'friend' | 'parent';
   actors: Record<string, string>;
   aiAvailable: boolean;
+  sentinelAiAvailable?: boolean;
+  geminiModelConfigured?: string | null;
   storage: 'memory' | 'firestore';
   expiresAt: number;
+  incidents?: SentinelIncident[];
   reports: Array<{
     id: string;
     category: PrototypeReportCategory;

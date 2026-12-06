@@ -61,7 +61,7 @@ export function Hero3DMobilityScene({
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     } catch {
       reducedMotion.removeEventListener('change', matchMotion);
-      setWebglReady(false);
+      queueMicrotask(() => setWebglReady(false));
       return;
     }
 

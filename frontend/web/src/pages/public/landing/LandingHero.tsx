@@ -9,9 +9,9 @@ import { SentinelPreview } from './SentinelPreview';
 import './landing.css';
 
 const messages = {
-  en: ['When words are not enough,', 'every signal matters.', 'Turn what you see on your commute into a civic report. Review the evidence, choose who gets an update, and get help when you need it.', 'Experience Sentinel', 'See how it works'],
-  hi: ['जब शब्द कम पड़ जाएँ,', 'हर संकेत मायने रखता है।', 'अपने सफ़र में दिखी समस्या दर्ज करें, जानकारी जाँचें और तय करें कि किसे सूचना मिले।', 'सेंटिनेल खोलें', 'कैसे काम करता है'],
-  mr: ['जेव्हा शब्द अपुरे पडतात,', 'प्रत्येक संकेत महत्त्वाचा ठरतो.', 'प्रवासात दिसलेली अडचण नोंदवा, माहिती तपासा आणि कोणाला कळवायचे ते ठरवा.', 'सेंटिनेल उघडा', 'हे कसे चालते'],
+  en: ['When words are not enough,', 'every signal matters.', 'Turn what you see on your commute into a civic report. Review the evidence, choose who gets an update, and get help when you need it.', 'Turn any safety concern into action', 'See how it works'],
+  hi: ['जब शब्द कम पड़ जाएँ,', 'हर संकेत मायने रखता है।', 'अपने सफ़र में दिखी समस्या दर्ज करें, जानकारी जाँचें और तय करें कि किसे सूचना मिले।', 'हर सुरक्षा चिंता को कार्रवाई में बदलें', 'कैसे काम करता है'],
+  mr: ['जेव्हा शब्द अपुरे पडतात,', 'प्रत्येक संकेत महत्त्वाचा ठरतो.', 'प्रवासात दिसलेली अडचण नोंदवा, माहिती तपासा आणि कोणाला कळवायचे ते ठरवा.', 'प्रत्येक सुरक्षा चिंतेचे कृतीत रूपांतर करा', 'हे कसे चालते'],
 };
 
 const heroTools = [

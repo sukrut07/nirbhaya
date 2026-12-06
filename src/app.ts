@@ -28,7 +28,7 @@ const app: Application = express();
 function resolveGitCommit(): string {
   if (process.env.GIT_COMMIT) return process.env.GIT_COMMIT.slice(0, 8);
   try {
-    return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
+    return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch {
     return 'unknown';
   }
@@ -177,21 +177,31 @@ app.get('/api/system/status', async (_req: Request, res: Response) => {
   const elevenLabsConfigured = Boolean(
     env.ELEVENLABS_API_KEY && !/placeholder|^test-/i.test(env.ELEVENLABS_API_KEY)
   );
-  let databaseStatus: 'verified' | 'failed' = 'failed';
+  let databaseStatus: 'verified' | 'unconfigured' | 'failed' = 'unconfigured';
   let databaseError: string | undefined;
   let timeoutId: NodeJS.Timeout | undefined;
-  try {
-    await Promise.race([
-      db.collection('_system').doc('health').get(),
-      new Promise((_, reject) => {
-        timeoutId = setTimeout(() => reject(new Error('Database probe timed out')), 4000);
-      }),
-    ]);
-    databaseStatus = 'verified';
-  } catch (err: unknown) {
-    databaseError = err instanceof Error ? err.message : 'Database connection unavailable';
-  } finally {
-    if (timeoutId) clearTimeout(timeoutId);
+  const hasFirestoreCredentials = Boolean(
+    env.USE_FIREBASE_EMULATORS ||
+    env.FIREBASE_SERVICE_ACCOUNT_KEY ||
+    process.env.GOOGLE_APPLICATION_CREDENTIALS ||
+    process.env.K_SERVICE ||
+    process.env.FUNCTION_TARGET
+  );
+  if (hasFirestoreCredentials) {
+    try {
+      await Promise.race([
+        db.collection('_system').doc('health').get(),
+        new Promise((_, reject) => {
+          timeoutId = setTimeout(() => reject(new Error('Database probe timed out')), 4000);
+        }),
+      ]);
+      databaseStatus = 'verified';
+    } catch (err: unknown) {
+      databaseStatus = 'failed';
+      databaseError = err instanceof Error ? err.message : 'Database connection unavailable';
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
+    }
   }
 
   res.status(200).json({

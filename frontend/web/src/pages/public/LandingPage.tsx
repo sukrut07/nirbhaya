@@ -317,9 +317,9 @@ export function LandingPage() {
               </div>
             </div>
             <div className="mt-3 flex items-center gap-2 rounded-xl bg-[var(--surface-elevated)] px-3 py-2 text-xs text-[var(--text-secondary)]">
-              <Mic className="h-4 w-4 text-[var(--primary)] shrink-0" />
+              <Mic className="h-4 w-4 text-[var(--primary)] shrink-0" aria-hidden="true" />
               <span>
-                <strong>Voice honesty note:</strong> Sentinel voice notes stay in this tab for playback. Enter the details you want included in your report.
+                <strong>Voice privacy note:</strong> Voice clips capture in-browser and upload to Gemini only on explicit request; raw audio is never persisted server-side.
               </span>
             </div>
           </Card>

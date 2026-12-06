@@ -39,25 +39,20 @@ export function GoogleSafetyMap({
   const [status, setStatus] = useState<GoogleMapsInitStatus>('unconfigured');
   const [statusMsg, setStatusMsg] = useState<string>('');
   const [keyInput, setKeyInput] = useState<string>('');
-  const [activeKey, setActiveKey] = useState<string | null>(
-    () => serverBrowserKey || getConfiguredBrowserGoogleMapsKey()
-  );
+  const [overrideKey, setOverrideKey] = useState<string | null | undefined>(undefined);
+  const activeKey = overrideKey !== undefined ? overrideKey : (serverBrowserKey || getConfiguredBrowserGoogleMapsKey());
+  const displayStatus: GoogleMapsInitStatus = !activeKey ? 'unconfigured' : status;
 
   useEffect(() => {
-    if (serverBrowserKey && !activeKey) {
-      setActiveKey(serverBrowserKey);
-    }
-  }, [activeKey, serverBrowserKey]);
-
-  useEffect(() => {
-    if (!activeKey) {
-      setStatus('unconfigured');
-      return;
-    }
+    if (!activeKey) return;
 
     let cancelled = false;
-    setStatus('initializing');
-    setStatusMsg('Initializing Google Maps…');
+    queueMicrotask(() => {
+      if (!cancelled) {
+        setStatus('initializing');
+        setStatusMsg('Initializing Google Maps…');
+      }
+    });
 
     initGoogleMaps(activeKey)
       .then((gmaps) => {
@@ -129,20 +124,20 @@ export function GoogleSafetyMap({
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <Badge
             tone={
-              status === 'ready'
+              displayStatus === 'ready'
                 ? 'sage'
-                : status === 'error'
+                : displayStatus === 'error'
                   ? 'emergency'
-                  : status === 'initializing'
+                  : displayStatus === 'initializing'
                     ? 'lavender'
                     : 'amber'
             }
           >
-            {status === 'ready'
+            {displayStatus === 'ready'
               ? 'Google Maps SDK: Initialized'
-              : status === 'initializing'
+              : displayStatus === 'initializing'
                 ? 'Google Maps SDK: Initializing…'
-                : status === 'error'
+                : displayStatus === 'error'
                   ? 'Google Maps SDK: Error'
                   : 'Google Maps SDK: Key Required'}
           </Badge>
@@ -156,7 +151,7 @@ export function GoogleSafetyMap({
             variant="outline"
             onClick={() => {
               setSessionGoogleMapsKey(null);
-              setActiveKey(null);
+              setOverrideKey(null);
               setStatus('unconfigured');
             }}
           >
@@ -165,16 +160,16 @@ export function GoogleSafetyMap({
         )}
       </div>
 
-      {status === 'ready' && (
+      {displayStatus === 'ready' && (
         <div className="flex items-center gap-2 text-xs font-semibold text-[var(--sage)]">
           <CheckCircle2 className="h-4 w-4" />
           <span>{statusMsg}</span>
         </div>
       )}
 
-      {status === 'error' && <StatusNotice tone="emergency">{statusMsg}</StatusNotice>}
+      {displayStatus === 'error' && <StatusNotice tone="emergency">{statusMsg}</StatusNotice>}
 
-      {status === 'unconfigured' ? (
+      {displayStatus === 'unconfigured' ? (
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-soft)] p-5 space-y-4">
           <div className="space-y-1">
             <h4 className="font-display text-base font-bold">Initialize Google Maps JavaScript SDK</h4>
@@ -187,7 +182,7 @@ export function GoogleSafetyMap({
               e.preventDefault();
               if (!keyInput.trim()) return;
               setSessionGoogleMapsKey(keyInput);
-              setActiveKey(keyInput.trim());
+              setOverrideKey(keyInput.trim());
             }}
             className="flex flex-wrap gap-2"
           >

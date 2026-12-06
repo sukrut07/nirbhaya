@@ -14,8 +14,12 @@ import type {
   PostComment,
   PrivateEvidenceItem,
   PrototypeDraft,
+  PrototypeSegment,
   PrototypeSubmission,
   PrototypeWorkspaceState,
+  SentinelActionType,
+  SentinelAnalyzeInput,
+  SentinelIncident,
   SupportedLocale,
   RouteEvaluationResult,
   SafetySession,
@@ -547,4 +551,38 @@ export const nirbhayaApi = {
       unwrapEnvelope: false,
       body: JSON.stringify(dto),
     }),
+  sentinelAnalyze: (dto: SentinelAnalyzeInput) =>
+    requestJson<{ incident: SentinelIncident; workspace: PrototypeWorkspaceState }>('/api/prototype/sentinel/analyze', {
+      method: 'POST',
+      unwrapEnvelope: false,
+      body: JSON.stringify(dto),
+    }),
+  sentinelManual: (dto: SentinelAnalyzeInput) =>
+    requestJson<{ incident: SentinelIncident; workspace: PrototypeWorkspaceState }>('/api/prototype/sentinel/manual', {
+      method: 'POST',
+      unwrapEnvelope: false,
+      body: JSON.stringify(dto),
+    }),
+  sentinelExecuteAction: (
+    incidentId: string,
+    dto: { actionType: SentinelActionType; requestId: string; segment?: PrototypeSegment; note?: string }
+  ) =>
+    requestJson<{ incident: SentinelIncident; message: string; payload: unknown; workspace: PrototypeWorkspaceState }>(
+      `/api/prototype/sentinel/incidents/${incidentId}/actions`,
+      {
+        method: 'POST',
+        unwrapEnvelope: false,
+        body: JSON.stringify(dto),
+      }
+    ),
+  sentinelDeleteIncident: (incidentId: string) =>
+    requestJson<PrototypeWorkspaceState>(`/api/prototype/sentinel/incidents/${incidentId}`, {
+      method: 'DELETE',
+      unwrapEnvelope: false,
+    }),
+  sentinelSmoke: () =>
+    requestJson<{ ok: boolean; configured: boolean; model: string | null; latencyMs: number | null; reason?: string }>(
+      '/api/prototype/sentinel/smoke',
+      { method: 'POST', unwrapEnvelope: false, body: '{}' }
+    ),
 };

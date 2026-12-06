@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import type { SentinelIncident } from './sentinel-schemas';
 
 const HOUR = 3_600_000;
 export const WORKSPACE_DURATION = 2 * HOUR;
@@ -111,6 +112,7 @@ export interface Workspace {
   expiresAt: number;
   reportClockOffset: number;
   reports: Report[];
+  incidents?: SentinelIncident[];
   journey: Journey | null;
   privateNote?: { text: string; updatedAt: number };
 }
@@ -122,7 +124,7 @@ export class PrototypeError extends Error {
 }
 
 export function newWorkspace(now: number): Workspace {
-  return { actor: 'resident', expiresAt: now + WORKSPACE_DURATION, reportClockOffset: 0, reports: [], journey: null };
+  return { actor: 'resident', expiresAt: now + WORKSPACE_DURATION, reportClockOffset: 0, reports: [], incidents: [], journey: null };
 }
 
 function requireActor(actual: Actor, required: Actor): void {
@@ -287,7 +289,7 @@ export function workspaceView(workspace: Workspace, now: number) {
     ? { ...storedJourney, status: 'expired' as const } : storedJourney;
   let journeyView = null;
   if (journey && actor === 'resident') {
-    const { actionIds, ...summary } = journey;
+    const { actionIds: _actionIds, ...summary } = journey;
     journeyView = summary;
   } else if (journey && ((actor === 'parent' && journey.shareRedWithParent && journey.alerts.some(alert => alert.recipient === actor)) || (actor === 'friend' && journey.shareWithFriend))) {
     journeyView = {
@@ -310,6 +312,7 @@ export function workspaceView(workspace: Workspace, now: number) {
   } : null;
   return {
     actor, expiresAt: workspace.expiresAt, reports, journey: journeyView, analytics,
+    incidents: actor === 'resident' ? workspace.incidents ?? [] : [],
     privateNote: actor === 'resident' ? workspace.privateNote ?? null : null,
   };
 }

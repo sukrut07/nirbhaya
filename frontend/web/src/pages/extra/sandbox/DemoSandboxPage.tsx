@@ -11,6 +11,8 @@ import { DrawSignature } from './DrawSignature';
 import { SandboxJourney } from './SandboxJourney';
 import { SandboxReportForm } from './SandboxReportForm';
 import { SandboxReports, SandboxRoutePreview } from './SandboxReports';
+import { SentinelIncidentView } from './SentinelIncidentView';
+import { SentinelIntakePanel } from './SentinelIntakePanel';
 
 const workspaceQuery = ['prototype-state'];
 
@@ -44,6 +46,7 @@ export function DemoSandboxPage() {
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ message: string; error?: boolean } | null>(null);
   const [resetCount, setResetCount] = useState(0);
+  const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null);
   const statePath = resolveBackendUrl('/api/prototype/state');
   const inlineWorkspace = statePath !== null && new URL(statePath, window.location.origin).origin === window.location.origin;
   const standaloneUrl = import.meta.env.VITE_SANDBOX_URL?.trim() || resolveBackendUrl('/prototype');
@@ -54,15 +57,18 @@ export function DemoSandboxPage() {
     retry: false,
   });
 
-  async function mutate(operation: () => Promise<PrototypeWorkspaceState>, message: string) {
+  async function mutate(operation: () => Promise<PrototypeWorkspaceState | { workspace: PrototypeWorkspaceState; message?: string }>, defaultMessage: string) {
     if (lock.current) return false;
     lock.current = true;
     setBusy(true);
     setFeedback(null);
     try {
       await qc.cancelQueries({ queryKey: workspaceQuery });
-      qc.setQueryData(workspaceQuery, await operation());
-      setFeedback({ message });
+      const result = await operation();
+      const workspace = 'workspace' in result ? result.workspace : result;
+      const customMsg = 'message' in result && result.message ? result.message : defaultMessage;
+      qc.setQueryData(workspaceQuery, workspace);
+      setFeedback({ message: customMsg });
       return true;
     } catch (error) {
       if (error instanceof ApiClientError && [401, 404, 410].includes(error.status)) await refetch();
@@ -73,6 +79,9 @@ export function DemoSandboxPage() {
       setBusy(false);
     }
   }
+
+  const incidents = state?.incidents ?? [];
+  const activeIncident = incidents.find((item) => item.id === selectedIncidentId) ?? incidents[incidents.length - 1] ?? null;
 
   return (
     <PublicLayout appearance="travel">
@@ -117,6 +126,46 @@ export function DemoSandboxPage() {
         </div>
         {inlineWorkspace && state && (
           <div key={resetCount} className="space-y-6">
+            {state.actor === 'resident' && (
+              <div className="space-y-5">
+                <SentinelIntakePanel
+                  aiAvailable={Boolean(state.sentinelAiAvailable ?? state.aiAvailable)}
+                  busy={busy}
+                  activeIncident={activeIncident}
+                  onAnalyze={async (input, manualFallback) => {
+                    return mutate(async () => {
+                      const result = manualFallback
+                        ? await nirbhayaApi.sentinelManual(input)
+                        : await nirbhayaApi.sentinelAnalyze(input);
+                      setSelectedIncidentId(result.incident.id);
+                      return result.workspace;
+                    }, manualFallback ? 'Structured manually through verification and policy checks.' : 'Analyzed by Gemini and verified cleanly.');
+                  }}
+                />
+                {activeIncident && (
+                  <SentinelIncidentView
+                    incident={activeIncident}
+                    busy={busy}
+                    onExecuteAction={async (actionType, segment) => {
+                      await mutate(async () => {
+                        const result = await nirbhayaApi.sentinelExecuteAction(activeIncident.id, {
+                          actionType,
+                          requestId: crypto.randomUUID(),
+                          ...(segment ? { segment } : {}),
+                        });
+                        return { workspace: result.workspace, message: result.message };
+                      }, 'Action recorded.');
+                    }}
+                    onDelete={async () => {
+                      await mutate(async () => {
+                        setSelectedIncidentId(null);
+                        return nirbhayaApi.sentinelDeleteIncident(activeIncident.id);
+                      }, 'Incident record deleted.');
+                    }}
+                  />
+                )}
+              </div>
+            )}
             {state.analytics && (
               <Card>
                 <h2 className="font-semibold">Synthetic ward analytics</h2>
