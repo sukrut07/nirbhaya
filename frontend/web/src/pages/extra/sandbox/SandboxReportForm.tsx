@@ -1,7 +1,9 @@
+import { useLocation } from 'react-router-dom';
 import { useRef, useState } from 'react';
 import { Button, Card, Input, Select, Textarea } from '@/components/ui/Primitives';
 import { nirbhayaApi } from '@/services/api';
 import type { PrototypeDraft, PrototypeSegment, PrototypeSubmission, SupportedLocale } from '@/types/api';
+import { VoiceNote } from './VoiceNote';
 import { categories, samples, segments } from './reportFields';
 
 const sampleImage = '/prototype-assets/footpath-sample.png';
@@ -24,13 +26,16 @@ export function SandboxReportForm({ aiAvailable, busy, onSubmit }: {
   busy: boolean;
   onSubmit: (report: PrototypeSubmission) => Promise<boolean>;
 }) {
+  const { state } = useLocation();
+  const initialNote = typeof state?.sampleNote === 'string' ? state.sampleNote.slice(0, 480) : '';
+  const cameraInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const [locale, setLocale] = useState<SupportedLocale>('en');
   const [segment, setSegment] = useState<PrototypeSegment>('station_approach');
   const [retentionHours, setRetention] = useState<1 | 2>(1);
-  const [description, setDescription] = useState('');
+  const [description, setDescription] = useState(initialNote);
   const [unknowns, setUnknowns] = useState('');
-  const [draft, setDraft] = useState(emptyDraft);
+  const [draft, setDraft] = useState({ ...emptyDraft, summary: initialNote });
   const [file, setFile] = useState<File | null>(null);
   const [usingSample, setUsingSample] = useState(false);
   const [drafting, setDrafting] = useState(false);
@@ -50,6 +55,7 @@ export function SandboxReportForm({ aiAvailable, busy, onSubmit }: {
     setFile(null);
     setUsingSample(true);
     if (fileInput.current) fileInput.current.value = '';
+    if (cameraInput.current) cameraInput.current.value = '';
     setMessage('Sample loaded. Review the report before submitting.');
   }
 
@@ -94,6 +100,11 @@ export function SandboxReportForm({ aiAvailable, busy, onSubmit }: {
       requestId, locale, segment, retentionHours,
     });
     if (submitted) {
+      setDescription('');
+      setFile(null);
+      setUsingSample(false);
+      if (fileInput.current) fileInput.current.value = '';
+      if (cameraInput.current) cameraInput.current.value = '';
       setDraft(emptyDraft);
       setUnknowns('');
       setRequestId(crypto.randomUUID());
@@ -111,15 +122,22 @@ export function SandboxReportForm({ aiAvailable, busy, onSubmit }: {
         <Button variant="outline" disabled={disabled} onClick={loadSample}>Load sample</Button>
       </div>
       {usingSample && <img src={sampleImage} alt="Sample uneven footpath slab" className="max-h-36 rounded-xl object-cover" />}
+      <VoiceNote key={requestId} />
       {aiAvailable ? (
         <div className="space-y-2 rounded-2xl bg-[var(--surface-soft)] p-3">
-          <label className="block text-sm font-medium">Describe the condition for Gemini
+          <label className="block text-sm font-medium">Describe the condition for Gemini (use fictional details)
             <Textarea value={description} maxLength={1000} rows={3} disabled={disabled} onChange={(event) => setDescription(event.target.value)} className="mt-1" />
           </label>
-          <label className="block text-xs font-medium">Optional synthetic image
+          <label className="block text-xs font-medium">Optional photo or screenshot (JPEG, PNG or WebP, up to 2 MB)
             <Input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" disabled={disabled}
-              onChange={(event) => { setFile(event.target.files?.[0] ?? null); setUsingSample(false); }} className="mt-1" />
+              onChange={(event) => { setFile(event.target.files?.[0] ?? null); setUsingSample(false); if (cameraInput.current) cameraInput.current.value = ''; }} className="mt-1" />
           </label>
+          <label className="block text-xs font-medium">Take a photo with your camera
+            <Input ref={cameraInput} type="file" accept="image/*" capture="environment" disabled={disabled}
+              onChange={event => { setFile(event.target.files?.[0] ?? null); setUsingSample(false); if (fileInput.current) fileInput.current.value = ''; }} />
+          </label>
+          {file && <p className="text-xs">Selected evidence: {file.name}</p>}
+          <p className="text-xs text-[var(--text-muted)]">Generating a draft sends the description and selected image to Gemini. Review the result before submitting.</p>
           <Button variant="secondary" size="sm" disabled={disabled || description.trim().length < 5} onClick={() => void generateDraft()}>
             {drafting ? 'Drafting…' : 'Generate editable draft'}
           </Button>

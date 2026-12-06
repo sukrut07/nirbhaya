@@ -56,7 +56,16 @@ async function verifySafetyWorkspace(browser) {
     await expect(page.getByText(/provider approval/)).toBeVisible();
     await page.getByRole('button', { name: 'Demo Commuter' }).click();
     await page.waitForURL('**/dashboard');
-    const dock = page.locator('.safety-dock');
+    await page.getByRole('button', { name: 'Guide', exact: true }).click();
+    const guide = page.getByRole('dialog', { name: 'Quick tour' });
+    await guide.getByRole('button', { name: 'Report a condition' }).click();
+    await expect(guide.getByRole('link', { name: 'Try the civic sandbox' })).toHaveAttribute('href', '/demo');
+    await guide.getByRole('button', { name: 'Next' }).click();
+    await expect(guide.getByRole('link', { name: 'Open route explorer' })).toBeVisible();
+    await guide.getByRole('button', { name: 'Next' }).click();
+    await guide.getByRole('button', { name: 'Finish' }).click();
+    await page.getByRole('button', { name: 'Safety', exact: true }).click();
+    const dock = page.getByRole('dialog', { name: 'Safety tools' });
     const red = dock.getByRole('button', { name: 'Red SOS', exact: true });
     await red.click();
     const redSheet = page.getByRole('dialog', { name: 'Red SOS' });
@@ -95,19 +104,22 @@ async function verifySafetyWorkspace(browser) {
 
     await page.goto(`${FRONTEND}/demo/`);
     await expect(page.getByRole('heading', { name: 'Nearest listed places' })).toBeVisible();
+    await page.getByRole('button', { name: 'Safety', exact: true }).click();
     await expect(dock.getByRole('button', { name: 'Red SOS', exact: true })).toHaveCount(0);
     await expect(dock.getByText('Simulated safety controls')).toBeVisible();
 
     await page.setViewportSize({ width: 1280, height: 880 });
     await page.goto(`${FRONTEND}/`);
     await page.getByRole('combobox', { name: 'Language', exact: true }).selectOption('mr');
-    await expect(page.getByRole('link', { name: 'नागरी प्रात्यक्षिक पहा' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'सेंटिनेल उघडा' })).toBeVisible();
+    await page.getByRole('button', { name: 'सुरक्षा', exact: true }).click();
     await expect(page.getByRole('button', { name: 'रेड SOS', exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
     await expect(page.locator('html')).toHaveAttribute('lang', 'mr');
     await page.getByRole('combobox', { name: 'भाषा', exact: true }).selectOption('hi');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
-    await expect(page.getByRole('link', { name: 'नागरिक डेमो देखें' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'सेंटिनेल खोलें' })).toBeVisible();
     await page.getByRole('combobox', { name: 'भाषा', exact: true }).selectOption('en');
     await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Community', exact: true }).click();
     await expect(page.getByRole('textbox', { name: 'Search threads' })).toBeVisible();
@@ -177,20 +189,48 @@ async function run() {
   await page.goto(`${FRONTEND}/`, { waitUntil: 'networkidle' });
   await page.getByRole('heading', { level: 1 }).waitFor({ state: 'visible' });
   const h1Text = await page.getByRole('heading', { level: 1 }).textContent();
-  assert.match(h1Text ?? '', /freedom to move/i);
-  assert.match(h1Text ?? '', /power to belong/i);
+  assert.match(h1Text ?? '', /every signal matters/i);
   await page.screenshot({ path: `${OUT_DIR}/00-landing-hero.png`, fullPage: false });
-  await page.getByRole('button', { name: 'Next pune preview slide' }).click();
-  await page.getByRole('button', { name: 'Circles', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Circles', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'Next platform features slide' }).click();
-  await expect(page.getByRole('heading', { name: 'Trusted circles you tune per outing' })).toBeVisible();
+  await page.getByRole('button', { name: 'Preview a field note' }).click();
+  const preview = page.getByRole('dialog');
+  await preview.getByRole('combobox').selectOption('2');
+  await preview.getByRole('link', { name: /Review this note/ }).click();
+  await expect(page.getByRole('textbox', { name: 'Summary', exact: true })).toHaveValue(/barrier is across the ramp/);
+  // Exercise the browser recorder with a synthetic audio track, without opening a physical microphone.
+  await page.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const audio = new AudioContext();
+      const tone = audio.createOscillator();
+      const destination = audio.createMediaStreamDestination();
+      tone.connect(destination);
+      tone.start();
+      await audio.resume();
+      return destination.stream;
+    };
+  });
+  await page.getByRole('button', { name: 'Record voice note' }).click();
+  await page.getByRole('button', { name: 'Stop recording (1s)' }).click();
+  await expect(page.getByLabel('Recorded voice note')).toBeVisible();
+  await page.getByRole('button', { name: 'Discard recording' }).click();
+  await page.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Permission denied', 'NotAllowedError'); };
+  });
+  await page.getByRole('button', { name: 'Record voice note' }).click();
+  await expect(page.getByText(/Microphone unavailable/)).toBeVisible();
+  await page.getByRole('button', { name: 'Submit to sandbox queue' }).click();
+  await expect(page.getByText('Report submitted for review.')).toBeVisible();
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: 'Delete report' }).click();
+  await expect(page.getByText('Report deleted.')).toBeVisible();
+  await page.goto(`${FRONTEND}/`);
+  await page.getByRole('link', { name: 'Try sharing controls' }).click();
   await page.getByRole('button', { name: 'Private Outing', exact: true }).click();
   await page.getByText('Paused until manual Yellow Ping').waitFor({ state: 'visible' });
+  await page.getByText('Civic activity chart loads as you scroll…').first().scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {});
   await page.locator('.recharts-wrapper').first().waitFor({ state: 'visible' });
   await page.locator('.leaflet-container').first().waitFor({ state: 'visible' });
   await page.screenshot({ path: `${OUT_DIR}/01-landing-desktop.png`, fullPage: false });
-  console.log('✓ Landing page + 3D/Interactive elements + Recharts + Leaflet rendered on /');
+  console.log('✓ Landing page + Sentinel field note + Recharts + Leaflet rendered on /');
 
   // 3. Real Firebase Auth Emulator sign-in via /login
   await page.goto(`${FRONTEND}/login`, { waitUntil: 'networkidle' });

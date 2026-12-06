@@ -6,6 +6,27 @@ import { actionLabels, categories, segments, statusLabels } from './reportFields
 
 type Report = PrototypeWorkspaceState['reports'][number];
 
+function exportObservation(report: Report) {
+  const packet = {
+    source: 'Nirbhaya synthetic civic workspace',
+    exportedAt: new Date().toISOString(),
+    id: report.id,
+    segment: segments[report.segment],
+    category: categories[report.category],
+    reportedSummary: report.summary,
+    observation: report.observation,
+    unknowns: report.unknowns,
+    reviewStatus: statusLabels[report.status],
+    history: report.caseTimeline ?? report.timeline,
+  };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(packet, null, 2)], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `nirbhaya-observation-${report.id}.json`;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function SandboxReports({ reports, busy, onAction, onDelete }: {
   reports: Report[];
   busy: boolean;
@@ -56,6 +77,7 @@ export function SandboxReports({ reports, busy, onAction, onDelete }: {
               <Button size="sm" variant="outline" type="submit" disabled={busy}>{actionLabels[action]}</Button>
             </form>
           ))}
+          <Button size="sm" variant="outline" onClick={() => exportObservation(report)}>Download observation</Button>
           {report.canDelete && <Button size="sm" variant="outline" disabled={busy}
             onClick={() => { if (window.confirm('Delete this synthetic report and its case history?')) onDelete(report.id); }}>Delete report</Button>}
         </article>
@@ -78,7 +100,7 @@ export function SandboxRoutePreview({ reports }: { reports: Report[] }) {
           <option value="all">All observations</option><option value="light">Lighting</option><option value="access">Step-free access</option>
         </Select>
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3">
         {(Object.entries(segments) as [PrototypeSegment, string][]).map(([id, label]) => {
           const current = relevant.filter((report) => report.segment === id).reverse();
           const latest = current.find((report) => report.status !== 'resolved') ?? current[0];

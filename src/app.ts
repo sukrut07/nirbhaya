@@ -41,6 +41,7 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
+        mediaSrc: ["'self'", "blob:"],
         imgSrc: [
           "'self'",
           'data:',

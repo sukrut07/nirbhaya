@@ -19,13 +19,13 @@ const PUBLIC_LINKS = [
   { to: '/demo', label: 'sandbox' },
 ] as const;
 
-export function PublicLayout({ children }: { children: React.ReactNode }) {
+export function PublicLayout({ children, appearance }: { children: React.ReactNode; appearance?: 'travel' }) {
   const { firebaseUser, darkMode, toggleDarkMode, locale, setLocale } = useAuth();
   const copy = WORKSPACE_COPY[locale];
   const [mobileMenu, setMobileMenu] = useState(false);
 
   return (
-    <div className="min-h-dvh flex flex-col text-[var(--text)]">
+    <div className={`min-h-dvh flex flex-col text-[var(--text)] ${appearance === 'travel' ? 'travel-page' : ''}`}>
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>

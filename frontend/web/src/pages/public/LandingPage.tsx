@@ -5,69 +5,22 @@ import {
   Activity,
   ArrowRight,
   Building2,
-  CheckCircle2,
   Compass,
-  HeartHandshake,
   Mic,
   Sparkles,
-  Users,
 } from 'lucide-react';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import {
   TrustedCircleIllustration,
 } from '@/components/brand/NirbhayaBrand';
-import { BlurReveal, PlacardCard } from '@/components/motion/StoryPrimitives';
 import { CaseLifecycleFunnel, CivicActivityAreaChart } from '@/components/charts/LazyNirbhayaCharts';
 import { NearbyWorkspace } from '@/components/nearby/NearbyWorkspace';
 import { DeferredViewport, WidgetLoadingFallback } from '@/components/ui/AsyncBoundaries';
 import { Badge, Button, LinkButton, Card, Interactive3DCard } from '@/components/ui/Primitives';
 import { UI_COPY } from '@/lib/i18n';
 import { useAuth } from '@/stores/authStore';
+import { BlurReveal } from '@/components/motion/StoryPrimitives';
 import { LandingHero } from './landing/LandingHero';
-import { Carousel } from '@/components/ui/Carousel';
-
-const STICKY_FEATURES = [
-  {
-    id: 'community',
-    eyebrow: 'Community',
-    title: 'Find neighbours who travel your route',
-    to: '/community',
-    action: 'Explore the community',
-    summary:
-      'Share transit observations anonymously or under a trusted handle, join campus and metro commute pods, and vote on what helps riders tonight.',
-    points: ['Anonymous alias masking in public threads', 'Peer vouching & contribution karma tiers', 'Scheduled Pune Metro walks & events'],
-  },
-  {
-    id: 'circles',
-    eyebrow: 'Trusted circles',
-    to: '/dashboard/safety-circles',
-    action: 'See safety circles',
-    title: 'Trusted circles you tune per outing',
-    summary:
-      'Switch between Friends First, Private Outing, Party Mode, and Family Emergency Only. Only authorised active participants ever see your shared pulse.',
-    points: ['Yellow Ping alerts trusted friends discreetly', 'Red SOS adds primary emergency family if opted in', 'Immediate token revocation when a journey ends'],
-  },
-  {
-    id: 'continuity',
-    eyebrow: 'Check-ins',
-    to: '/demo',
-    action: 'Try a simulated journey',
-    title: 'Heartbeats, expected offline windows & server check-ins',
-    summary:
-      'Log expected low-battery or metro-tunnel offline windows in advance. If a check-in passes without an expected shutdown, server escalation notifies your circle.',
-    points: ['Honest web runtime limits disclosed upfront', 'Last-known timestamp preserved without false claims', 'Never claims a destroyed phone transmits GPS'],
-  },
-  {
-    id: 'civic',
-    eyebrow: 'Civic observations',
-    to: '/demo',
-    action: 'Try a civic report',
-    title: 'From streetlamp report to independent audit',
-    summary:
-      'Describe broken footpaths or unlit stretches in Marathi, Hindi, or English. Independent reviewers verify municipal closure before route conditions update.',
-    points: ['Gemini structures drafts; humans review every field', 'Strict separation between ward cases & personal notes', 'Missing or stale coverage shown explicitly as Unknown'],
-  },
-];
 
 const ROADMAP_PHASES = [
   {
@@ -161,64 +114,30 @@ export function LandingPage() {
   const sim = PRESET_SIMULATIONS[circlePreset];
 
   return (
-    <PublicLayout>
+    <PublicLayout appearance="travel">
       <LandingHero locale={locale} />
-      <section id="how-it-works" className="landing-workflows mx-auto max-w-7xl px-4 py-16 md:px-8 md:py-24">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-5 lg:sticky lg:top-28">
-            <BlurReveal>
-              <p className="landing-eyebrow"><span /> How it works</p>
-              <h2 className="mt-4 max-w-lg text-3xl font-semibold tracking-tight md:text-5xl">A clearer picture of every journey.</h2>
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-[var(--text-muted)]">
-                Explore how neighbours share observations, review fixes, and choose who sees their check-ins.
-              </p>
-              <Link to="/features" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[var(--primary)]">
-                Explore all features <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </BlurReveal>
-          </div>
-          <div className="lg:col-span-7 space-y-6">
-            <Carousel label="Platform features" slides={STICKY_FEATURES} renderSlide={(feature) => (
-              <Card tone="elevated" className="landing-feature-card p-6 md:p-8">
-                <Badge tone="lavender">{feature.eyebrow}</Badge>
-                <h3 className="mt-3 text-2xl font-semibold">{feature.title}</h3>
-                <p className="mt-2 text-base text-[var(--text-secondary)]">{feature.summary}</p>
-                <ul className="mt-5 space-y-3">
-                  {feature.points.map((point) => (
-                    <li key={point} className="flex items-start gap-2.5 text-sm">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sage)]" aria-hidden="true" />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Link to={feature.to} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[var(--primary)]">
-                  {feature.action} <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              </Card>
-            )} />
-
-            {/* Community & Friendship Placards */}
-            <div className="grid gap-4 sm:grid-cols-2">
-              <PlacardCard
-                title="Find your people"
-                subtitle="Campus & neighbourhood commute pods along Pune Metro lines."
-                badge="Community"
-                icon={<Users className="h-5 w-5" />}
-                defaultOpen
-              >
-                Join morning &amp; evening Aqua/Purple Line walking pods, vouch for peers you commute with, and coordinate meetups without exposing phone numbers publicly.
-              </PlacardCard>
-              <PlacardCard
-                title="Build your circle"
-                subtitle="Graduated Yellow Ping & Red SOS escalation."
-                badge="Consent"
-                icon={<HeartHandshake className="h-5 w-5" />}
-                defaultOpen
-              >
-                Friends see check-ins first. Family emergency notifications fire only when you opt in or escalate to Red SOS.
-              </PlacardCard>
-            </div>
-          </div>
+      <section id="how-it-works" className="roam-section">
+        <div className="roam-heading">
+          <p className="roam-kicker">How it works</p>
+          <h2>Your commute in<br /><em>three simple steps.</em></h2>
+          <p>From the station gate to your last mile, choose the help you need.</p>
+        </div>
+        <div className="roam-steps">
+          {[
+            ['01', 'Check your route', 'Explore mapped transit stops and reported conditions around your next stop.', '#nearby', 'Explore the map'],
+            ['02', 'Choose your circle', 'Preview which journey updates a friend or family member can see.', '#circle', 'Try sharing controls'],
+            ['03', 'Report a condition', 'Describe a broken light or blocked footpath. Review the draft before sending it to the sandbox queue.', '/demo', 'Open Sentinel'],
+          ].map(([number, title, detail, href, action], index) => <BlurReveal key={number} delay={index * 0.055}>
+            <Card className="roam-step">
+            <span className="roam-number">{number}</span><h3>{title}</h3><p>{detail}</p>
+            {href.startsWith('#') ? <a href={href}>{action}<ArrowRight size={15}/></a> : <Link to={href}>{action}<ArrowRight size={15}/></Link>}
+          </Card>
+          </BlurReveal>)}
+        </div>
+        <div className="roam-feature-heading"><p className="roam-kicker">Commuter toolkit</p><h2>For the streets<br /><em>you know by heart.</em></h2></div>
+        <div className="roam-features">
+          <BlurReveal><Link className="roam-photo" to="/community"><img src="/pune-walk.webp" loading="lazy" alt="" /><span>Community walks <ArrowRight size={20}/></span></Link></BlurReveal>
+          <BlurReveal delay={0.055}><Link className="roam-feature" to="/demo"><Sparkles aria-hidden="true"/><h3>From a field note to a civic report</h3><p>Use a photo and a description in English, Hindi or Marathi. Gemini drafts the observation when available. You review what gets submitted.</p><span>Try Sentinel <ArrowRight size={16}/></span></Link></BlurReveal>
         </div>
       </section>
 
@@ -243,7 +162,7 @@ export function LandingPage() {
       </section>
 
       {/* 5. Interactive Trusted Circle Simulator, Emergency Independence & Device Continuity */}
-      <section className="mx-auto max-w-7xl px-4 py-16 md:px-8 md:py-20 space-y-12">
+      <section id="circle" className="mx-auto max-w-7xl px-4 py-16 md:px-8 md:py-20 space-y-12">
         <div className="grid gap-8 lg:grid-cols-12 items-center">
           <div className="lg:col-span-6 space-y-4">
             <TrustedCircleIllustration />
@@ -343,7 +262,7 @@ export function LandingPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-5 w-5 text-[var(--primary)]" />
-                <h3 className="font-display text-xl font-bold">Multilingual Gemini &amp; Voice</h3>
+                <h3 className="font-display text-xl font-bold">Multilingual draft preview</h3>
               </div>
               <div className="flex gap-1.5">
                 {(['en', 'mr', 'hi'] as const).map((lang) => (
@@ -362,7 +281,7 @@ export function LandingPage() {
               Drafts structured civic reports from Marathi, Hindi, or English notes while explicitly preserving uncertainty.
             </p>
             <div className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-soft)] p-4 space-y-2.5 text-xs">
-              <p className="font-semibold text-[var(--text-muted)]">Commuter Input ({geminiLocale.toUpperCase()}):</p>
+              <p className="font-semibold text-[var(--text-muted)]">Demonstration input ({geminiLocale.toUpperCase()}):</p>
               <p className="text-sm font-medium text-[var(--text)]">{geminiPreview.input}</p>
               <div className="border-t border-[var(--border)] pt-2.5 grid grid-cols-2 gap-2">
                 <div>
@@ -378,7 +297,7 @@ export function LandingPage() {
             <div className="mt-3 flex items-center gap-2 rounded-xl bg-[var(--surface-elevated)] px-3 py-2 text-xs text-[var(--text-secondary)]">
               <Mic className="h-4 w-4 text-[var(--primary)] shrink-0" />
               <span>
-                <strong>Voice honesty note:</strong> Browser speech recognition works locally; ElevenLabs synthesis remains clearly labelled simulated/planned until live credentials are provisioned.
+                <strong>Voice honesty note:</strong> Sentinel voice notes stay in this tab for playback. Enter the details you want included in your report.
               </span>
             </div>
           </Card>
@@ -424,7 +343,7 @@ export function LandingPage() {
       </section>
 
       {/* 7. Interactive Development Roadmap & Mobile Install QR */}
-      <section className="mx-auto max-w-7xl px-4 py-16 md:px-8 md:py-20 space-y-12">
+      <section id="circle" className="mx-auto max-w-7xl px-4 py-16 md:px-8 md:py-20 space-y-12">
         <div>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>

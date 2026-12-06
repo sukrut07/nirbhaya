@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import '@/pages/public/landing/landing.css';
 import { ArrowUpRight } from 'lucide-react';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { Badge, Button, Card, Select, StatusNotice, Textarea } from '@/components/ui/Primitives';
@@ -74,13 +75,13 @@ export function DemoSandboxPage() {
   }
 
   return (
-    <PublicLayout>
-      <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 md:px-8">
-        <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface-elevated)] p-5 sm:p-8">
+    <PublicLayout appearance="travel">
+      <div className="sentinel-workspace mx-auto max-w-7xl space-y-6 px-4 py-8 md:px-8">
+        <section className="sentinel-masthead rounded-3xl border border-[var(--border)] p-5 sm:p-8">
           <Badge tone="lavender">Synthetic workspace</Badge>
-          <h1 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight sm:text-5xl">Pune civic sandbox</h1>
+          <h1 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight sm:text-5xl">Nirbhaya Sentinel</h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
-            Report a route condition and switch between sample accounts to review, confirm, assign, and verify a fix.
+            Describe a route condition, review the evidence and submit a civic report. Switch sample accounts to follow the report through independent review.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             {state && (
@@ -103,7 +104,6 @@ export function DemoSandboxPage() {
             </a>}
           </div>
         </section>
-        <NearbyWorkspace sample id="sandbox-nearby" />
         {!inlineWorkspace && <StatusNotice tone="amber">
           {standaloneUrl ? 'Open the standalone workspace to run the full simulation.' : 'The hosted sandbox URL has not been configured for this deployment.'}
         </StatusNotice>}
@@ -117,7 +117,6 @@ export function DemoSandboxPage() {
         </div>
         {inlineWorkspace && state && (
           <div key={resetCount} className="space-y-6">
-            <SandboxRoutePreview reports={state.reports} />
             {state.analytics && (
               <Card>
                 <h2 className="font-semibold">Synthetic ward analytics</h2>
@@ -126,20 +125,21 @@ export function DemoSandboxPage() {
                 }</p>
               </Card>
             )}
-            <div className="grid items-start gap-5 lg:grid-cols-2">
-              <div className="space-y-5">
+            <div className={`grid items-start gap-5 ${state.actor === 'resident' ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`}>
                 {state.actor === 'resident' && (
                   <SandboxReportForm aiAvailable={state.aiAvailable} busy={busy}
                     onSubmit={(report) => mutate(() => nirbhayaApi.prototypeSubmitReport(report), 'Report submitted for review.')} />
                 )}
-                <SandboxJourney key={state.actor} state={state} busy={busy}
-                  onStart={(consent) => void mutate(() => nirbhayaApi.prototypeStartJourney(consent), 'Simulated sandbox journey started.')}
-                  onAction={(action, message) => mutate(() => nirbhayaApi.prototypeJourneyAction(action, crypto.randomUUID()), message)} />
-              </div>
               <div className="space-y-5">
                 <SandboxReports reports={state.reports} busy={busy}
                   onAction={(id, action, note) => void mutate(() => nirbhayaApi.prototypeReportAction(id, { action, note }), 'Report status updated.')}
                   onDelete={(id) => void mutate(() => nirbhayaApi.prototypeDeleteReport(id), 'Report deleted.')} />
+                <SandboxRoutePreview reports={state.reports} />
+              </div>
+              <div className="space-y-5">
+                <SandboxJourney key={state.actor} state={state} busy={busy}
+                  onStart={(consent) => void mutate(() => nirbhayaApi.prototypeStartJourney(consent), 'Simulated sandbox journey started.')}
+                  onAction={(action, message) => mutate(() => nirbhayaApi.prototypeJourneyAction(action, crypto.randomUUID()), message)} />
                 {state.actor === 'resident' && (
                   <>
                     <Button variant="outline" disabled={busy || !state.reports.some((report) => report.status !== 'expired')}
@@ -154,6 +154,7 @@ export function DemoSandboxPage() {
             </div>
           </div>
         )}
+        <NearbyWorkspace sample id="sandbox-nearby" />
       </div>
     </PublicLayout>
   );
