@@ -1,6 +1,7 @@
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useInView, useReducedMotion } from 'motion/react';
 import { cn } from '@/lib/utils';
+import { splitGraphemes } from './textSegments';
 
 export interface CipherRevealHandle {
   replay: () => void;
@@ -44,14 +45,6 @@ const DEVANAGARI_GLYPHS = 'अआकखगघचछजझटठडढतथद�
 
 function isStaticDelimiter(char: string): boolean {
   return /^[\s.,;:!?'"\-–—/()[\]{}।]$/.test(char);
-}
-
-function splitGraphemes(input: string): string[] {
-  if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
-    const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-    return Array.from(segmenter.segment(input), (item) => item.segment);
-  }
-  return Array.from(input);
 }
 
 function pickFromPool(pool: string, fallback: string): string {
@@ -135,14 +128,19 @@ export const CipherReveal = forwardRef<CipherRevealHandle, CipherRevealProps>(fu
   const rafRef = useRef<number | null>(null);
   const hoverTimersRef = useRef<Map<number, number>>(new Map());
   const glyphsRef = useRef<string[]>(tokens);
+  const lockedRef = useRef<boolean[]>(tokens.map(() => true));
+  const visibleRef = useRef<boolean[]>(tokens.map(() => true));
   const runIdRef = useRef(0);
 
   const play = useCallback(() => {
     if (reducedMotion || tokens.length === 0) {
+      const allTrue = tokens.map(() => true);
       glyphsRef.current = tokens;
+      lockedRef.current = allTrue;
+      visibleRef.current = allTrue;
       setRendered(tokens);
-      setLocked(tokens.map(() => true));
-      setVisible(tokens.map(() => true));
+      setLocked(allTrue);
+      setVisible(allTrue);
       return;
     }
 
@@ -161,9 +159,13 @@ export const CipherReveal = forwardRef<CipherRevealHandle, CipherRevealProps>(fu
     let lastGlyphTick = 0;
 
     const initialGlyphs = tokens.map((char) => (isStaticDelimiter(char) ? char : pickGlyph(char, characters)));
+    const initialLocked = tokens.map((char) => isStaticDelimiter(char));
+    const initialVisible = tokens.map((char) => (from === 'scrambled' ? true : isStaticDelimiter(char)));
     glyphsRef.current = initialGlyphs;
-    setVisible(tokens.map((char) => (from === 'scrambled' ? true : isStaticDelimiter(char))));
-    setLocked(tokens.map((char) => isStaticDelimiter(char)));
+    lockedRef.current = initialLocked;
+    visibleRef.current = initialVisible;
+    setVisible(initialVisible);
+    setLocked(initialLocked);
     setRendered(initialGlyphs);
 
     const frame = (now: number) => {
@@ -173,7 +175,13 @@ export const CipherReveal = forwardRef<CipherRevealHandle, CipherRevealProps>(fu
       if (shouldUpdateGlyphs) lastGlyphTick = now;
 
       let allDone = true;
-      const next = [...glyphsRef.current];
+      let glyphsChanged = false;
+      let lockedChanged = false;
+      let visibleChanged = false;
+      const prevGlyphs = glyphsRef.current;
+      const prevLocked = lockedRef.current;
+      const prevVisible = visibleRef.current;
+      const next = [...prevGlyphs];
       const nextLocked: boolean[] = new Array(tokens.length);
       const nextVisible: boolean[] = new Array(tokens.length);
 
@@ -201,12 +209,23 @@ export const CipherReveal = forwardRef<CipherRevealHandle, CipherRevealProps>(fu
             next[i] = pickGlyph(target, characters);
           }
         }
+        if (next[i] !== prevGlyphs[i]) glyphsChanged = true;
+        if (nextLocked[i] !== prevLocked[i]) lockedChanged = true;
+        if (nextVisible[i] !== prevVisible[i]) visibleChanged = true;
       }
 
-      glyphsRef.current = next;
-      setRendered(next);
-      setLocked(nextLocked);
-      setVisible(nextVisible);
+      if (glyphsChanged) {
+        glyphsRef.current = next;
+        setRendered(next);
+      }
+      if (lockedChanged) {
+        lockedRef.current = nextLocked;
+        setLocked(nextLocked);
+      }
+      if (visibleChanged) {
+        visibleRef.current = nextVisible;
+        setVisible(nextVisible);
+      }
 
       if (!allDone) {
         rafRef.current = requestAnimationFrame(frame);

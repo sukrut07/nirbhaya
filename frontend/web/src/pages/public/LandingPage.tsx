@@ -145,7 +145,7 @@ export function LandingPage() {
             <span className="roam-number">{number}</span>
             <h3><StaggeredText text={title} as="span" segmentBy="words" delay={28} duration={0.44} direction="bottom" blur={false} /></h3>
             <p>{detail}</p>
-            {href.startsWith('#') ? <a href={href}>{action}<ArrowRight size={15}/></a> : <Link to={href}>{action}<ArrowRight size={15}/></Link>}
+            {href.startsWith('#') ? <a href={href}>{action}<ArrowRight size={15} aria-hidden="true" /></a> : <Link to={href}>{action}<ArrowRight size={15} aria-hidden="true" /></Link>}
           </Card>
           </BlurReveal>)}
         </div>
@@ -158,8 +158,8 @@ export function LandingPage() {
           </h2>
         </div>
         <div className="roam-features">
-          <BlurReveal><Link className="roam-photo" to="/community"><img src="/pune-walk.webp" loading="lazy" alt="" /><span>Community walks <ArrowRight size={20}/></span></Link></BlurReveal>
-          <BlurReveal delay={0.055}><Link className="roam-feature" to="/demo"><Sparkles aria-hidden="true"/><h3>From a field note to a civic report</h3><p>Use a photo and a description in English, Hindi or Marathi. Gemini drafts the observation when available. You review what gets submitted.</p><span>Try Sentinel <ArrowRight size={16}/></span></Link></BlurReveal>
+          <BlurReveal><Link className="roam-photo" to="/community"><img src="/pune-walk.webp" loading="lazy" alt="" /><span>Community walks <ArrowRight size={20} aria-hidden="true" /></span></Link></BlurReveal>
+          <BlurReveal delay={0.055}><Link className="roam-feature" to="/demo"><Sparkles aria-hidden="true"/><h3>From a field note to a civic report</h3><p>Use a photo and a description in English, Hindi or Marathi. Gemini drafts the observation when available. You review what gets submitted.</p><span>Try Sentinel <ArrowRight size={16} aria-hidden="true" /></span></Link></BlurReveal>
         </div>
       </section>
 

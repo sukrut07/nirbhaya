@@ -1,6 +1,7 @@
 import React, { useMemo, useRef } from 'react';
 import { motion, useInView, useReducedMotion, type Easing, type TargetAndTransition } from 'motion/react';
 import { cn } from '@/lib/utils';
+import { splitGraphemes } from './textSegments';
 
 export interface StaggeredTextProps {
   text?: string;
@@ -22,14 +23,6 @@ export interface StaggeredTextProps {
   from?: TargetAndTransition;
   to?: TargetAndTransition;
   onAnimationComplete?: () => void;
-}
-
-function splitGraphemes(input: string): string[] {
-  if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
-    const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-    return Array.from(segmenter.segment(input), (item) => item.segment);
-  }
-  return Array.from(input);
 }
 
 export function StaggeredText({

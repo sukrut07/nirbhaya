@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { InstitutionLayout } from '@/layouts/InstitutionLayout';
-import { Badge, Button, Card, Input, Select, StatusNotice } from '@/components/ui/Primitives';
+import { Badge, Button, Card, Input, StatusNotice } from '@/components/ui/Primitives';
 import {
   CaseLifecycleFunnel,
   CivicActivityAreaChart,

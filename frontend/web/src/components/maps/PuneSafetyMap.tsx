@@ -1,5 +1,6 @@
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import { useQuery } from '@tanstack/react-query';
 import { MapContainer, Marker, Polyline, Popup, TileLayer, CircleMarker, useMap } from 'react-leaflet';
 import { Globe2, Layers, LocateFixed, Navigation, Orbit, Search } from 'lucide-react';

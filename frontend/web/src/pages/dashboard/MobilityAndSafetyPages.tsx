@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Activity, AlertTriangle, BatteryLow, CheckCircle2, MapPin, Plus, Shield, Trash2, WifiOff } from 'lucide-react';
+import { Activity, BatteryLow, CheckCircle2, MapPin, Plus, Shield, Trash2 } from 'lucide-react';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { Badge, Button, Card, Input, Select, StatusNotice } from '@/components/ui/Primitives';
 import { EmergencyControls } from '@/components/emergency/EmergencyControls';
@@ -338,7 +338,6 @@ export function SafetyCirclesPage() {
 export function EmergencyPage() {
   const { firebaseUser } = useAuth();
   const qc = useQueryClient();
-  const [cancelReason, setCancelReason] = useState('Reached safe location — false alarm');
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const { data: alerts = [] } = useQuery({
@@ -388,7 +387,7 @@ export function EmergencyPage() {
                   variant="outline"
                   onClick={async () => {
                     try {
-                      await nirbhayaApi.cancelAlert(a.id, cancelReason);
+                      await nirbhayaApi.cancelAlert(a.id, 'Reached safe location — false alarm');
                       qc.invalidateQueries({ queryKey: ['sos-alerts'] });
                       setFeedback('Alert cancelled and All Clear logged.');
                     } catch (err) {

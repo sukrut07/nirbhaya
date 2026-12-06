@@ -115,7 +115,7 @@ export function MaskedHeading({
     color: 'transparent',
     WebkitTextStroke: outline ? `${outlineWidth}px currentColor` : undefined,
     filter: filterParts.join(' '),
-    transition: 'background-size 380ms cubic-bezier(0.22, 1, 0.36, 1)',
+    transition: reducedMotion ? 'none' : 'background-size 380ms cubic-bezier(0.22, 1, 0.36, 1)',
   };
 
   const wrapperStyle: React.CSSProperties = {

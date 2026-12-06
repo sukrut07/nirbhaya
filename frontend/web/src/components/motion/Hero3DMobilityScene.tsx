@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Orbit, Pause, Play, Sparkles } from 'lucide-react';
 import { HeroVectorFallback } from '@/components/brand/NirbhayaBrand';

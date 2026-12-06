@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowBigDown, ArrowBigUp, Calendar, Compass, MessageSquare, Plus, Users } from 'lucide-react';
+import { ArrowBigDown, ArrowBigUp, Calendar, Compass, MessageSquare, Plus } from 'lucide-react';
 import { CreateCommunity } from '@/components/community/CreateCommunity';
 import { ScheduleDate, ViewOnMap } from '@/components/community/EventControls';
 import { VoiceChatDisclosure } from '@/components/community/VoiceChatDisclosure';

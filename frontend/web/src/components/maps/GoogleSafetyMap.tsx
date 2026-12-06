@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, KeyRound, RefreshCw } from 'lucide-react';
 import { Badge, Button, Input, StatusNotice } from '@/components/ui/Primitives';
 import {

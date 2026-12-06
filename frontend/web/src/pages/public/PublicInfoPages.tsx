@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Building2, CheckCircle2, Lock, Phone, Shield, Sparkles, Users } from 'lucide-react';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { Badge, LinkButton, Card, StatusNotice } from '@/components/ui/Primitives';
@@ -191,8 +191,8 @@ export function ResourcesPage() {
           <Card className="border-[#B94E77]/35">
             <h2 className="font-display text-xl font-bold text-[var(--primary)]">Women Helpline · 181</h2>
             <p className="mt-1 text-sm text-[var(--text-muted)]">Sakhi One-Stop Crisis Centre psychosocial &amp; legal assistance.</p>
-            <a href="tel:181" className="mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--primary)] px-5 py-2.5 text-sm font-semibold text-white">
-              <Phone className="h-4 w-4" /> Call 181
+            <a href="tel:181" className="mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--primary)] px-5 py-2.5 text-sm font-semibold text-[var(--on-primary)]">
+              <Phone className="h-4 w-4" aria-hidden="true" /> Call 181
             </a>
           </Card>
         </div>
