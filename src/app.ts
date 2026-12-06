@@ -2,7 +2,7 @@ import express, { Application, Request, Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import path from 'path';
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { env } from './config/environment';
 import { db } from './config/firebase';
@@ -74,18 +74,45 @@ app.use(
   })
 );
 
-// CORS configuration
-const allowedOrigins = env.ALLOWED_ORIGINS.split(',').map((origin) => origin.trim());
+// CORS configuration (allows configured origins, Vercel preview/production URLs, and same-origin SPA calls)
+const allowedOrigins = new Set(
+  env.ALLOWED_ORIGINS.split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+);
+for (const host of [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL]) {
+  const trimmed = host?.trim();
+  if (trimmed) {
+    allowedOrigins.add(trimmed.startsWith('http') ? trimmed : `https://${trimmed}`);
+  }
+}
+
+function isSameRequestHost(origin: string, hostHeader?: string): boolean {
+  if (!hostHeader) return false;
+  try {
+    const parsedOrigin = new URL(origin);
+    const requestHost = hostHeader.split(',')[0]?.trim().toLowerCase();
+    return Boolean(requestHost) && parsedOrigin.host.toLowerCase() === requestHost;
+  } catch {
+    return false;
+  }
+}
+
 app.use(
-  cors({
-    origin: (origin, callback) => {
-      // Allow requests with no origin (like mobile apps, curl, server-to-server)
-      if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-      return callback(new Error('Blocked by CORS policy'));
-    },
-    credentials: true,
+  cors((req, callback) => {
+    const origin = req.headers.origin;
+    const forwardedHost = req.headers['x-forwarded-host'];
+    const hostHeader = typeof forwardedHost === 'string' ? forwardedHost : req.headers.host;
+
+    if (
+      !origin ||
+      allowedOrigins.has('*') ||
+      allowedOrigins.has(origin) ||
+      isSameRequestHost(origin, hostHeader)
+    ) {
+      return callback(null, { origin: true, credentials: true });
+    }
+    return callback(new Error('Blocked by CORS policy'));
   })
 );
 
@@ -113,8 +140,20 @@ app.use((req: Request, res: Response, next) => {
 });
 
 // Preserve legacy static templates explicitly under /legacy while preventing / hijacking
-const publicDir = path.join(process.cwd(), 'public');
+const publicDir = path.resolve(process.cwd(), 'public');
 app.use('/legacy', express.static(publicDir));
+app.get(['/legacy', '/legacy/*'], (req: Request, res: Response, next) => {
+  const rel = req.path.replace(/^\/legacy\/?/, '') || 'index.html';
+  const candidate = path.resolve(publicDir, rel);
+  if (
+    (candidate === publicDir || candidate.startsWith(publicDir + path.sep)) &&
+    existsSync(candidate) &&
+    statSync(candidate).isFile()
+  ) {
+    return res.sendFile(candidate);
+  }
+  return next();
+});
 app.use(express.static(publicDir, { index: false }));
 
 // Keep the legacy process probe compatible without implying dependency readiness.
@@ -236,3 +275,4 @@ app.use((req: Request, res: Response, next) => {
 app.use(errorHandler);
 
 export { app, apiV1Router };
+export default app;

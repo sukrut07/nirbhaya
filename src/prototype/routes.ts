@@ -11,7 +11,10 @@ import {
   submitReport, Workspace, workspaceView,
 } from './workspace';
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT =
+  existsSync(path.join(process.cwd(), 'FEATURES.json')) && existsSync(path.join(process.cwd(), 'public'))
+    ? process.cwd()
+    : path.resolve(__dirname, '..', '..');
 const PUBLIC = path.join(ROOT, 'public');
 const DISCOVERY = path.join(ROOT, 'frontend', 'web', 'public');
 const COOKIE = 'nirbhaya_sandbox';

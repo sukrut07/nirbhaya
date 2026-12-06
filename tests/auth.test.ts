@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { app } from '../src/app';
+import defaultApp, { app } from '../src/app';
 
 // Mock Firebase Admin Auth and Firestore for unit testing
 const mockUserData: Record<string, any> = {};
@@ -135,6 +135,23 @@ describe('Phase 1: Backend Architecture & Auth Module Tests', () => {
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(res.body.data.status).toBe('healthy');
+    });
+
+    it('exports default Express app and allows same-origin forwarded host CORS while blocking unconfigured origins', async () => {
+      expect(defaultApp).toBe(app);
+
+      const sameOriginRes = await request(app)
+        .get('/health')
+        .set('Origin', 'https://nirbhaya-preview.vercel.app')
+        .set('X-Forwarded-Host', 'nirbhaya-preview.vercel.app');
+      expect(sameOriginRes.status).toBe(200);
+      expect(sameOriginRes.headers['access-control-allow-origin']).toBe('https://nirbhaya-preview.vercel.app');
+
+      const blockedRes = await request(app)
+        .get('/health')
+        .set('Origin', 'https://unauthorized.example')
+        .set('X-Forwarded-Host', 'nirbhaya-preview.vercel.app');
+      expect(blockedRes.status).toBe(500);
     });
   });
 

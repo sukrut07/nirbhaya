@@ -17,9 +17,15 @@ export const api = onRequest(
 );
 
 // Start standalone HTTP server when executed directly (local development, Docker, Cloud Run)
-if (process.env.NODE_ENV !== 'test' && (!process.env.FUNCTION_TARGET || process.env.FUNCTION_TARGET === 'api')) {
+if (
+  process.env.NODE_ENV !== 'test' &&
+  !process.env.VERCEL &&
+  (!process.env.FUNCTION_TARGET || process.env.FUNCTION_TARGET === 'api')
+) {
   const port = env.PORT || 8080;
   app.listen(port, () => {
     logger.info(`NIRBHAYA backend service listening on port ${port} in ${env.NODE_ENV} mode`);
   });
 }
+
+export default app;

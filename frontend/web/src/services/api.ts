@@ -26,15 +26,19 @@ import type {
   UserProfile,
 } from '@/types/api';
 
-const RAW_BASE_URL = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '').trim().replace(/\/+$/, '');
+const RAW_BASE_INPUT = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '').trim();
+const SAME_ORIGIN_API =
+  import.meta.env.VITE_SAME_ORIGIN_API === 'true' || RAW_BASE_INPUT === '/';
+const RAW_BASE_URL = RAW_BASE_INPUT.replace(/\/+$/, '');
 const isLoopbackApiUrl = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(RAW_BASE_URL);
 const isBrowserLocalhost =
   typeof window !== 'undefined' &&
   (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
-// In production (e.g., Vercel), require a non-loopback VITE_API_BASE_URL instead of hitting the SPA origin or localhost.
+// In production, allow same-origin multi-service routing (VITE_SAME_ORIGIN_API=true or VITE_API_BASE_URL=/)
+// or a configured non-loopback VITE_API_BASE_URL; standalone SPA-only deployments keep API requests disabled cleanly.
 export const isBackendConfigured = import.meta.env.PROD
-  ? Boolean(RAW_BASE_URL) && (!isLoopbackApiUrl || isBrowserLocalhost)
+  ? SAME_ORIGIN_API || (Boolean(RAW_BASE_URL) && (!isLoopbackApiUrl || isBrowserLocalhost))
   : true;
 
 export const API_BASE_URL = isBackendConfigured ? RAW_BASE_URL : '';

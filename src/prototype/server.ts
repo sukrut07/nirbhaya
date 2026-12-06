@@ -15,9 +15,11 @@ export function createPrototypeApp() {
   return app;
 }
 
-if (require.main === module) {
+if (require.main === module && !process.env.VERCEL) {
   const port = Number(process.env.PORT ?? 8080);
   createPrototypeApp().listen(port, '0.0.0.0', () => {
     console.info(`Nirbhaya sandbox listening on port ${port}`);
   });
 }
+
+export default createPrototypeApp();

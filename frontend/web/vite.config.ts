@@ -15,7 +15,9 @@ function getCommitSha(): string {
   }
 }
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ mode }) => {
+  const proxyTarget = process.env.VITE_DEV_PROXY_TARGET?.trim() || 'http://127.0.0.1:8082';
+  return {
   plugins: [react(), tailwindcss(), discoverability(loadEnv(mode, process.cwd()).VITE_PUBLIC_SITE_URL)],
   resolve: {
     alias: {
@@ -62,25 +64,26 @@ export default defineConfig(({ mode }) => ({
     strictPort: true,
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8082',
+        target: proxyTarget,
         changeOrigin: true,
       },
       '/prototype': {
-        target: 'http://127.0.0.1:8082',
+        target: proxyTarget,
         changeOrigin: true,
       },
       '/prototype-assets': {
-        target: 'http://127.0.0.1:8082',
+        target: proxyTarget,
         changeOrigin: true,
       },
       '/evidence': {
-        target: 'http://127.0.0.1:8082',
+        target: proxyTarget,
         changeOrigin: true,
       },
       '/legacy': {
-        target: 'http://127.0.0.1:8082',
+        target: proxyTarget,
         changeOrigin: true,
       },
     },
   },
-}));
+  };
+});
