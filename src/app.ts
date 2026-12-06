@@ -98,18 +98,24 @@ function isSameRequestHost(origin: string, hostHeader?: string): boolean {
   }
 }
 
+export function isCorsOriginAllowed(
+  origin: string | undefined,
+  hostHeader: string | string[] | undefined,
+  configuredOrigins: ReadonlySet<string> = allowedOrigins
+): boolean {
+  if (!origin || configuredOrigins.has('*') || configuredOrigins.has(origin)) {
+    return true;
+  }
+  const primaryHost = Array.isArray(hostHeader) ? hostHeader[0] : hostHeader;
+  return isSameRequestHost(origin, primaryHost);
+}
+
 app.use(
   cors((req, callback) => {
     const origin = req.headers.origin;
-    const forwardedHost = req.headers['x-forwarded-host'];
-    const hostHeader = typeof forwardedHost === 'string' ? forwardedHost : req.headers.host;
+    const hostHeader = req.headers['x-forwarded-host'] ?? req.headers.host;
 
-    if (
-      !origin ||
-      allowedOrigins.has('*') ||
-      allowedOrigins.has(origin) ||
-      isSameRequestHost(origin, hostHeader)
-    ) {
+    if (isCorsOriginAllowed(origin, hostHeader)) {
       return callback(null, { origin: true, credentials: true });
     }
     return callback(new Error('Blocked by CORS policy'));
