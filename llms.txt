@@ -1,47 +1,44 @@
 # Nirbhaya
 
-> Nirbhaya ("Freedom in Every Step · Women Backing Women") is a privacy-first women's solidarity, informed urban mobility, consent-scoped trusted-circle coordination, and closed-loop civic infrastructure accountability platform built around Pune Metro corridors (**Build with Gemini — Pune Metro Edition · Problem Statement: SafeRoute**).
+> Nirbhaya ("Freedom in Every Step · Women Backing Women") is a privacy-first multimodal safety coordination, informed urban mobility, consent-scoped trusted-circle continuity, and closed-loop civic accountability platform built for **PromptWars x HackAegis** (universal bridge from messy real-world voice, photo, screenshot, multilingual text, opt-in GPS, and weather/facility inputs to deterministically verified, permission-gated actions), while preserving transparent prior-work attribution to `Sushrut-Kale/metrodemo`.
 
-Canonical repository: <https://github.com/sukrut07/nirbhaya> (imports prior work from <https://github.com/Sushrut-Kale/metrodemo/tree/a08847f> and baseline `032e432`, extended with the Nirbhaya Sentinel experience, local ephemeral `VoiceNote`, `SentinelPreview` field-note handoff, `QuickTour`, and `R01–R20` requirements audit).
+Canonical repository: <https://github.com/sukrut07/nirbhaya> · Live Vercel deployment: <https://nirbhaya-ebon.vercel.app/>
 
 ## What Makes Nirbhaya Distinguishable
 
-- **Dual-Surface Architectural Isolation:** Separates a zero-credential civic accountability sandbox (`/demo`, `/prototype`, `/api/prototype/*`) using opaque `HttpOnly`, `SameSite=Strict` cookies from the full Firebase Auth + 27-collection Firestore product application (`/`, `/dashboard/*`, `/institution/*`, `/api/v1/*`).
-- **Deterministic Safety Decoupled from LLMs:** Optional multimodal Gemini drafting (`src/prototype/gemini.ts`, `civic-draft-v1`) converts English, Marathi, or Hindi observations and `sharp`-sanitized EXIF/GPS-stripped images (`<=1280px` JPEG) into validated JSON drafts (`category`, `summary`, `observation | null`, `unknowns`). Gemini has **zero** tool calling, **zero** gender inference, and **zero** emergency dispatch authority; Yellow Ping / Red SOS triggers, `Friends First` / `Private Outing` consent presets, `expected_shutdown` 30-minute tunnel grace windows, and `tel:112` / `tel:181` fallbacks run strictly in deterministic TypeScript code.
-- **Closed-Loop Five-Role Verification:** Civic reports cannot self-resolve; they traverse `resident` -> `reviewer` -> `neighbour` -> `officer` -> independent `reviewer` inspection before updating corridor visibility, with JSON observation export (`nirbhaya-observation-*.json`) and configurable retention expiry.
-- **Epistemic Humility (`Unknown` Over False `Safe`):** Both Sentinel route comparisons (`frontend/dashboard/routes.mjs`, `SandboxReports.tsx`) and the 4-model weighted `ThreatFusionEngine` (`src/services/threatFusion.service.ts`) force `UNKNOWN` (`threatScore: -1`) when `dataCoverage < 0.3` or observations expire, and cap historical NCRB crime context at 15% weight.
-- **Defense-in-Depth Privacy & UX:** Phase 12 `firestore.rules` explicitly block community moderators from `safetySessions`, `locationUpdates`, `emergencyAlerts`, and `trustedContacts`; `storage.rules` enforces owner-only `private_evidence/{uid}`; threat coordinates quantize to 3 decimals (`~110m`); `VoiceNote` browser audio stays local and ephemeral; `Hero3DMobilityScene` (`Three.js`), OpenStreetMap/Leaflet, Google Maps JS SDK, and `SafetyDock` (`QuickTour`) provide accessible responsive mobility UX.
+- **5-Stage Sentinel Intent-to-Action Pipeline (`/demo`):** Accepts audio-only (`VoiceNote` MediaRecorder up to 4 MB), image-only/screenshot (`sharp` EXIF/GPS-stripped `<= 2 MB`), text-only, or combined EN/MR/HI inputs (`src/prototype/sentinel-gemini.ts`) with seamless deterministic manual fallback (`/api/prototype/sentinel/manual`), request deduplication, and single-retry timeout bounds.
+- **Deterministic Verification & Epistemic Separation (`src/prototype/sentinel-verification.ts`):** Separates *Reported claims*, *Extracted observations*, *Validated metadata* (magic bytes, EXIF strip, GPS freshness, 15-min duplicate detection, corridor corroboration), and *Unknowns*. AI output never self-corroborates or executes actions directly.
+- **Permission-Gated Allowlisted Actions (`src/prototype/sentinel-policy.ts`):** Enforces explicit permission checks and `requestId` idempotency across `open_emergency_dialer_112` (Escape-dismissible dialog), `prepare_trusted_contact_message`, `share_location_authorized_contacts`, `generate_private_incident_record`, `submit_civic_observation` (5-role queue), and `download_emergency_packet` (JSON export).
+- **Dual-Surface Architectural Isolation & Epistemic Humility:** Separates the opaque-cookie sandbox (`/demo`, `/prototype`, `/api/prototype/*`) from the 27-collection Firebase + Express full app (`/dashboard/*`, `/institution/*`, `/api/v1/*`), surfaces `UNKNOWN` when `dataCoverage < 0.3`, blocks community moderators from `safetySessions` / `trustedContacts` (`firestore.rules`), and runs real Emulator security tests + Playwright/Axe WCAG AA gates.
 
 ## Overview & Repository Navigation
 
-- [Project overview](https://github.com/sukrut07/nirbhaya/blob/main/README.md): Problem statement, dual-surface architecture, quick start, Sentinel walkthrough, and project history.
-- [Sentinel demo guide](https://github.com/sukrut07/nirbhaya/blob/main/DEMO_GUIDE.md): Step-by-step field-note preview, local voice note, submission, export, and five-role review guide.
-- [Requirements audit (R01–R20)](https://github.com/sukrut07/nirbhaya/blob/main/REQUIREMENTS_AUDIT.md): End-to-end requirement traceability with honest verified, partial, and blocked status.
-- [Features matrix](https://github.com/sukrut07/nirbhaya/blob/main/FEATURES_MATRIX.md): 24 canonical capability IDs derived from [FEATURES.json](https://github.com/sukrut07/nirbhaya/blob/main/FEATURES.json).
+- [Project overview](https://github.com/sukrut07/nirbhaya/blob/main/README.md): PromptWars x HackAegis framing, Sentinel architecture, quick start, Vercel URL, and prior-work history.
+- [Sentinel demo guide](https://github.com/sukrut07/nirbhaya/blob/main/DEMO_GUIDE.md): Step-by-step multimodal intake, voice audio recording, verification, allowlisted actions, and five-role review guide.
+- [Requirements audit (`S01–S12` & `R01–R20`)](https://github.com/sukrut07/nirbhaya/blob/main/REQUIREMENTS_AUDIT.md): End-to-end requirement traceability with honest verified, partial, and blocked status.
+- [Features matrix](https://github.com/sukrut07/nirbhaya/blob/main/FEATURES_MATRIX.md): 26 canonical capability IDs derived from [FEATURES.json](https://github.com/sukrut07/nirbhaya/blob/main/FEATURES.json).
 - [Crawler & evaluator guide](https://github.com/sukrut07/nirbhaya/blob/main/ROBOT.md): Factual repository map, verification index, and `/robot.md` mirror.
 - [Full context guide](https://github.com/sukrut07/nirbhaya/blob/main/llms-full.txt): Consolidated single-file architectural, API, AI, security, QA, and limitation reference.
 
 ## Technical Architecture & API Contracts
 
 - [Architecture](https://github.com/sukrut07/nirbhaya/blob/main/ARCHITECTURE.md): System actors, dual-surface split, 11 Mermaid workflow diagrams, and engineering trade-offs.
-- [Sentinel API documentation](https://github.com/sukrut07/nirbhaya/blob/main/API_DOCUMENTATION.md): Quick reference for `/api/prototype/*` endpoints and [sandbox OpenAPI contract](https://github.com/sukrut07/nirbhaya/blob/main/docs/prototype.openapi.json).
+- [Sentinel API documentation](https://github.com/sukrut07/nirbhaya/blob/main/API_DOCUMENTATION.md): Quick reference for `/api/prototype/*` & `/api/prototype/sentinel/*` endpoints and [sandbox OpenAPI contract](https://github.com/sukrut07/nirbhaya/blob/main/docs/prototype.openapi.json).
 - [Full API & routes](https://github.com/sukrut07/nirbhaya/blob/main/API_AND_ROUTES.md): Complete React SPA routes, `/api/system/*` diagnostics, `/api/prototype/*`, `/api/v1/*`, and [unified OpenAPI 3.1 spec](https://github.com/sukrut07/nirbhaya/blob/main/openapi.json).
 - [Implementation report](https://github.com/sukrut07/nirbhaya/blob/main/implementation.md): Geospatial quantization, Haversine/Geohash math, weighted threat fusion, and frontend 3D/map layers.
-- [Project manifest](https://github.com/sukrut07/nirbhaya/blob/main/PROJECT_MANIFEST.json): Machine-readable project metadata, stack inventory, and capability totals.
+- [Project manifest](https://github.com/sukrut07/nirbhaya/blob/main/PROJECT_MANIFEST.json): Machine-readable project metadata, Vercel URL, stack inventory, and capability totals.
 
 ## AI Integration, Evaluation & Quality Assurance
 
-- [Gemini integration](https://github.com/sukrut07/nirbhaya/blob/main/GEMINI.md): Multimodal draft pipeline, prompt-injection defense, Zod schema validation, and deterministic boundaries.
+- [Gemini integration](https://github.com/sukrut07/nirbhaya/blob/main/GEMINI.md): Multimodal Sentinel + civic draft pipeline, prompt-injection defense, Zod schemas, and deterministic boundaries.
 - [Model card](https://github.com/sukrut07/nirbhaya/blob/main/MODEL_CARD.md) and [Data card](https://github.com/sukrut07/nirbhaya/blob/main/DATA_CARD.md): Model inventory, 100% synthetic SafetyBench/seed provenance, and out-of-scope guards.
-- [Final QA report](https://github.com/sukrut07/nirbhaya/blob/main/FINAL_QA_REPORT.md): Latest local Sentinel verification across React, Express, Firebase Emulators, Playwright, and Axe.
+- [Final QA report](https://github.com/sukrut07/nirbhaya/blob/main/FINAL_QA_REPORT.md): Latest Sentinel verification across React, Express, Firebase Emulators, Playwright, Lighthouse, and Axe.
 - [Testing & QA](https://github.com/sukrut07/nirbhaya/blob/main/TESTING_AND_QA.md): Reproducible commands for Jest, Playwright, Axe WCAG AA, Lighthouse, Firebase Emulators, and SafetyBench.
 - [Evaluation results](https://github.com/sukrut07/nirbhaya/blob/main/EVALUATION.json): Recorded run provenance, test counts, coverage, Lighthouse metrics, and provider status.
-- [Extended demo scenarios](https://github.com/sukrut07/nirbhaya/blob/main/DEMO.md) and [Judging alignment](https://github.com/sukrut07/nirbhaya/blob/main/JUDGING_ALIGNMENT.md): Scenarios A–D and rubric alignment without self-assigned scores.
+- [Judging alignment](https://github.com/sukrut07/nirbhaya/blob/main/JUDGING_ALIGNMENT.md): PromptWars x HackAegis 6-parameter traceability without self-assigned scores.
 
 ## Privacy, Security, Governance & Discovery
 
 - [Security & privacy](https://github.com/sukrut07/nirbhaya/blob/main/SECURITY_PRIVACY.md) and [Security policy](https://github.com/sukrut07/nirbhaya/blob/main/SECURITY.md): Auth/RBAC, Phase 12 moderator boundary isolation, EXIF stripping, 48h erasure, and 12-threat model.
 - [Known limitations](https://github.com/sukrut07/nirbhaya/blob/main/LIMITATIONS.md): Browser background freezing, powered-off phone physics, unconfigured keys, and approval-gated `112`/carrier/Aadhaar boundaries.
 - [AI crawler policy](https://github.com/sukrut07/nirbhaya/blob/main/ai.txt), [Human contributors](https://github.com/sukrut07/nirbhaya/blob/main/humans.txt), and [RFC 9116 security.txt](https://github.com/sukrut07/nirbhaya/blob/main/.well-known/security.txt).
-- [Competitive innovation](https://github.com/sukrut07/nirbhaya/blob/main/INNOVATION.md), [Social impact](https://github.com/sukrut07/nirbhaya/blob/main/IMPACT.md), [Business model](https://github.com/sukrut07/nirbhaya/blob/main/BUSINESS_MODEL.md), and [Delivery plan](https://github.com/sukrut07/nirbhaya/blob/main/plan.md).
-- [License status](https://github.com/sukrut07/nirbhaya/blob/main/LICENSE), [Contributing](https://github.com/sukrut07/nirbhaya/blob/main/CONTRIBUTING.md), [Changelog](https://github.com/sukrut07/nirbhaya/blob/main/CHANGELOG.md), and [Third-party notices](https://github.com/sukrut07/nirbhaya/blob/main/THIRD_PARTY_NOTICES.md).

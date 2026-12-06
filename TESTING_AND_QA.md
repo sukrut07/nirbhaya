@@ -41,17 +41,21 @@ This document details every test harness in the repository, its execution comman
 
 Canonical machine-readable run provenance lives in **[EVALUATION.json](EVALUATION.json)** (derived from `artifacts/jest.json`, `coverage/coverage-summary.json`, `artifacts/playwright.json`, `artifacts/security-summary.json`, `artifacts/performance-summary.json`, and `evaluation/results/gemini-results.json`).
 
-**Latest Local Execution Snapshot (Base Commit `db46d08`, Working Tree `modified`, Node `v24.13.0`, macOS):**
+**Latest Local Execution Snapshot (Sentinel Recovery Verification, Node `v24.13.0`, macOS):**
 
 | Suite / Check | Status | Passed / Measured | Failed / Skipped | Artifacts & Notes |
 | --- | --- | --- | --- | --- |
-| `npm run verify:docs` | `passed` | `24` features, `24` SafetyBench cases, 3 OpenAPI docs | `0` failed | Ajv Draft 2020-12 + SwaggerParser + secret scan + link checks |
-| `npm run test:coverage` | `passed` | `65` tests across `5` suites (`48.82%` lines, `47.56%` statements, `41.12%` functions, `34.51%` branches) | `0` failed, `0` skipped | [jest.json](artifacts/jest.json), [coverage-summary.json](coverage/coverage-summary.json) |
-| `npm run test:security` | `passed` | `7` Firebase policy assertions | `0` failed, `0` skipped | Real Firestore (`8180`) + Storage (`9299`) Emulators ([firebase-policy.log](artifacts/firebase-policy.log)) |
-| `npm run test:e2e` | `passed` | `13` Playwright specs (includes `@accessibility` Axe WCAG A/AA & 7 viewports) | `0` failed, `0` skipped | [playwright.json](artifacts/playwright.json) (`5.5s`) |
-| `npm run test:performance` | `measured` | Prototype mobile Lighthouse Perf `0.99`, A11y `1.0`, LCP `2254 ms`; Evaluation Perf `0.93`, A11y `1.0`, LCP `2252 ms`, TBT `0 ms` | Lab Chromium only | [performance-summary.json](artifacts/performance-summary.json) |
+| `npm run verify:docs` | `passed` | `26` features, `24` SafetyBench cases, 3 OpenAPI docs | `0` failed | Ajv Draft 2020-12 + SwaggerParser + secret scan + link checks |
+| `npm run lint` & strict typechecks | `passed` | ESLint (`src/prototype`, `frontend/web/src`), `tsc --noEmit`, `frontend/web --noUnusedLocals` | `0` errors | Local + `.github/workflows/verify.yml` CI |
+| `npm run test:coverage` | `passed` | `78` tests across `7` suites (`52.6%` lines, `51.21%` statements, `45.77%` functions, `42.7%` branches; Sentinel/prototype core `84%–95.45%`) | `0` failed, `0` skipped | `artifacts/jest.json`, `coverage/coverage-summary.json` |
+| `npm run test:integration` | `passed` | `27` integration tests across `3` suites (`sentinel`, `prototype`, `e2e`) | `0` failed, `0` skipped | `tests/sentinel.test.ts`, `tests/prototype.test.ts`, `tests/e2e.test.ts` |
+| `npm run test:security` | `passed` | `7` Firebase policy assertions | `0` failed, `0` skipped | Real Firestore (`8180`) + Storage (`9299`) Emulators (`artifacts/firebase-policy.log`) |
+| `npm run test:e2e` | `passed` | `13` Playwright specs (includes `@accessibility` Axe WCAG A/AA & 7 viewports `320px–1600px`) | `0` failed, `0` skipped | `artifacts/playwright.json` (`5.6s`) |
+| `npm run test:e2e:web` | `passed` | `3` React Sentinel E2E specs (Scenarios A–D, action persistence, JSON export, denied permissions, light/dark Axe WCAG A/AA across 6 routes) | `0` failed, `0` skipped | `playwright.web.config.ts` (`23.7s`) |
+| `npm run test:performance` | `measured` | Lighthouse `13.6.0` mobile lab: `/` Perf `0.85` A11y `1.0` CLS `0`; `/demo` Perf `0.85` A11y `1.0` CLS `0` TBT `0ms`; `/evaluation` Perf `0.99` A11y `1.0` CLS `0.0067`; `/prototype` Perf `0.99` A11y `1.0` CLS `0.0213`; `/api/*` `1–2ms` | Lab Chromium only | `artifacts/performance-summary.json` |
+| `npm audit --omit=dev` | `passed` | Root & `frontend/web` production dependency trees | `0` vulnerabilities | Pinned `websocket-driver >= 0.8.3` |
 | `npm run eval:ai` | `blocked` | `0` live Gemini samples (`24` dataset cases ready) | N/A | Requires server-side `GEMINI_API_KEY` & `PROTOTYPE_GEMINI_MODEL` ([gemini-results.json](evaluation/results/gemini-results.json)) |
-| Cloud Run Deployment / Field Metrics | `blocked` / `not_run` | `0` live cloud endpoints deployed yet | N/A | Awaits provisioned HTTPS deployment & governed pilot |
+| Vercel Deployment / Field Metrics | `partial` / `not_run` | Multi-service `vercel.json` + lazy `sharp` + ADC guard simulated locally (`VERCEL=1`); live post-push check pending | N/A | `https://nirbhaya-ebon.vercel.app/` verified post-push; governed field pilot pending |
 
 Never manually alter favorable metrics; regenerate [EVALUATION.json](EVALUATION.json) after clean commits with `npm run evidence -- --record-source` followed by suite runs and `npm run evidence`.
 

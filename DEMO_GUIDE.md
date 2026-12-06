@@ -1,9 +1,8 @@
 # Try Nirbhaya Sentinel
 
-1. Run `npm run dev` and open [the homepage](http://localhost:5173/).
-2. Select **Preview a field note**, choose **Access barrier**, then select **Review this note in Sentinel**. Alternatively, select **Experience Sentinel** and enter a fictional observation of your own.
-3. With a configured Gemini provider, enter a description, optionally attach a synthetic photo, and select **Generate editable draft**. Inspect the category, observation and uncertain details. Without the provider, enter the summary directly.
-4. Select **Submit to sandbox queue**. The report appears as submitted. Open **Case history** or download the observation as JSON.
-5. Switch synthetic accounts to review, independently confirm and assign the case. The route preview uses confirmed reports. Journey sharing is a separate, consent-controlled simulation.
-
-Voice notes support local recording and playback. Enter their relevant details into the written report. Closing the form discards the recording.
+1. Run `npm run dev` and open `http://localhost:5173/` (or visit the live deployment at `https://nirbhaya-ebon.vercel.app/`).
+2. Click **Turn any safety concern into action** or open `/demo` directly. Choose one of the 4 synthetic acceptance presets (**Scenario A: Late-night following voice note**, **Scenario B: Dark street photo**, **Scenario C: Harassing DM screenshot**, **Scenario D: Corridor blockage note**) or enter your own unstructured situation in English, Marathi (`mr`), or Hindi (`hi`).
+3. Optionally attach a photo/screenshot (`<= 2 MB`, EXIF/GPS stripped server-side by `sharp`) and/or record a real browser voice note (`VoiceNote`, WebM/Ogg/MP4/WAV up to `4 MB` / `60s`), and opt in to device GPS if desired (`LocationContext`).
+4. Click **Analyze & verify with Gemini Sentinel** (`POST /api/prototype/sentinel/analyze`), or click **Use manual deterministic fallback** (`POST /api/prototype/sentinel/manual`) whenever `GEMINI_API_KEY` is unconfigured or offline.
+5. Inspect the 4-card **Epistemic Separation** output: *Reported claims*, *Extracted observations*, *Validated metadata* (media magic bytes, EXIF strip, GPS freshness, corroboration), and *Uncertain / Unverified* fields.
+6. Execute allowlisted actions (`open_emergency_dialer_112` Escape-dismissible dialer dialog, `generate_private_incident_record` -> saves to workspace `privateNote`, `submit_civic_observation` -> persists into the 5-role civic queue, `download_emergency_packet` -> JSON export). Switch synthetic actors (`reviewer`, `neighbour`, `officer`) to trace independent verification and route expiry.

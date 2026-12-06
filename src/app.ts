@@ -2,8 +2,9 @@ import express, { Application, Request, Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import path from 'path';
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { gzipSync } from 'node:zlib';
 import { env } from './config/environment';
 import { db } from './config/firebase';
 import { errorHandler } from './middleware/error.middleware';
@@ -261,8 +262,30 @@ app.use('/api/v1', apiV1Router);
 
 // Serve built React + Vite product frontend when available
 const webDistDir = path.join(process.cwd(), 'frontend', 'web', 'dist');
+const webAssetsDir = path.join(webDistDir, 'assets');
 const webIndexPath = path.join(webDistDir, 'index.html');
 if (existsSync(webDistDir)) {
+  if (!process.env.VERCEL && existsSync(webAssetsDir)) {
+    app.get('/assets/:file', (req: Request, res: Response, next) => {
+      if (!req.headers['accept-encoding']?.includes('gzip')) return next();
+      const fileName = path.basename(req.params.file);
+      if (fileName !== req.params.file || (!fileName.endsWith('.js') && !fileName.endsWith('.css'))) {
+        return next();
+      }
+      const candidate = path.resolve(webAssetsDir, fileName);
+      if (!candidate.startsWith(webAssetsDir + path.sep) || !existsSync(candidate) || !statSync(candidate).isFile()) {
+        return next();
+      }
+      const gzipped = gzipSync(readFileSync(candidate));
+      res.set({
+        'Content-Type': fileName.endsWith('.js') ? 'application/javascript; charset=utf-8' : 'text/css; charset=utf-8',
+        'Content-Encoding': 'gzip',
+        Vary: 'Accept-Encoding',
+        'Cache-Control': 'public, max-age=31536000, immutable',
+      });
+      return res.send(gzipped);
+    });
+  }
   app.use(express.static(webDistDir, { index: false }));
 }
 

@@ -117,7 +117,7 @@ export function discoverability(rawOrigin?: string): Plugin {
           `- [Contributors & stack](${origin ?? ''}/humans.txt): Team provenance, prior-work disclosure, and standards.`,
           `- [Security policy](${origin ?? ''}/.well-known/security.txt): RFC 9116 disclosure contact and privacy policy.`,
           `- [Project manifest](${origin ?? ''}/project-manifest.json): Machine-readable metadata.`,
-          `- [Feature registry](${origin ?? ''}/evidence/features.json): 24 canonical capability definitions.`,
+          `- [Feature registry](${origin ?? ''}/evidence/features.json): 26 canonical capability definitions.`,
           `- [Evaluation ledger](${origin ?? ''}/evidence/evaluation.json): Recorded test run provenance.`,
           `- [OpenAPI spec](${origin ?? ''}/openapi.json): Unified API schema.`,
           `- [Civic sandbox](${origin ?? ''}/demo): Interactive Nirbhaya Sentinel simulation.`,

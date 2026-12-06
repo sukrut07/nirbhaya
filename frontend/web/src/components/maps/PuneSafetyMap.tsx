@@ -133,7 +133,8 @@ export function PuneSafetyMap({
     if (!clusterEnabled) return allPoints.map((p) => ({ point: p, count: 1 }));
     const buckets = new Map<string, MapPlacePoint[]>();
     for (const pt of allPoints) {
-      const key = `${Math.round(pt.lat * 180)}_${Math.round(pt.lng * 180)}_${pt.category}`;
+      // Group close coordinates across categories at ~1.2km grid so 30x30 map pins never occlude each other's touch targets.
+      const key = `${Math.round(pt.lat * 85)}_${Math.round(pt.lng * 85)}`;
       const existing = buckets.get(key) ?? [];
       existing.push(pt);
       buckets.set(key, existing);

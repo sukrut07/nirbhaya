@@ -1,12 +1,14 @@
-# Judging alignment
+# Nirbhaya — PromptWars x HackAegis Judging Alignment
 
-| Published category | Nirbhaya evidence | Limitation |
+Detailed alignment between **PromptWars x HackAegis** evaluation criteria and verifiable engineering artifacts in Nirbhaya ([main alignment](JUDGING_ALIGNMENT.md) at repo root).
+
+| Criterion | Verified Evidence | Honest Scope & Limits |
 | --- | --- | --- |
-| Impact · 40% | Demonstrate a commuter’s accessibility observation reaching independent closure. See [demo](DEMO.md) and `src/prototype/workspace.ts`. | Sandbox time to assignment is reported by the interface. Real institutional action, recurring hazards addressed and confidence require a pilot. |
-| Technical depth and execution · 30% | Verify multimodal request shape, structured output and fallback, isolation, role enforcement, browser behavior and actual Security Rules in [run evidence](../EVALUATION.json). | Live Gemini and cloud services require configuration. |
-| Creativity · 20% | Link an editable civic draft and independent closure to route observations with user-selected preferences and explicit missing coverage. See [contract](prototype.openapi.json). | Route selection uses illustrative conditions. |
-| Presentation · 10% | Open the localized sample, role-based workflow and [evaluation page](DEMO.md). Inspect results at mobile and desktop widths. | The storyline and test accounts are synthetic. |
+| **Problem Statement Alignment** | End-to-end 5-stage multimodal Sentinel pipeline (`src/prototype/sentinel-*.ts`, `SentinelIntakePanel.tsx`, `SentinelIncidentView.tsx`, `VoiceNote.tsx`) converting voice audio, photos/screenshots, multilingual text, opt-in GPS, and live weather/facility context into separated observations and allowlisted actions (`112` dialog, trusted contacts, 5-role civic queue, JSON export). | Requires `GEMINI_API_KEY` + `PROTOTYPE_GEMINI_MODEL` for cloud AI generation; falls back cleanly to manual deterministic mode otherwise. Preserves Pune Metro SafeRoute prior-work provenance ([docs/PRIOR_WORK.md](PRIOR_WORK.md)). |
+| **Code Quality** | Modular single-responsibility TypeScript services (`sentinel-schemas`, `sentinel-media`, `sentinel-context`, `sentinel-verification`, `sentinel-policy`, `sentinel-gemini`, `sentinel-service`), shared `eslint.config.mjs`, `--noUnusedLocals` strictness. | Legacy `/api/v1/*` modules retained outside `src/prototype/` lint scope. |
+| **Security** | Magic-byte audio check, `sharp` EXIF/GPS strip, anti-prompt-injection instructions, deterministic permission gates, zero AI dispatch authority, `HttpOnly`/`SameSite=Strict` cookies, Firestore/Storage emulator tests (`tests/firebase-policy.test.mjs`), `0` prod high/critical vulnerabilities. | External emergency dispatch (`112`), commercial SMS gateways, and Aadhaar eKYC remain disabled/approval-required. |
+| **Efficiency** | Deferred `Three.js`, `Leaflet`, and `Recharts` bundles (`DeferredViewport`), compressed static assets, bounded 5-min context TTL cache, Gemini request deduplication & 15s timeout, map pin clustering (`PuneSafetyMap.tsx`). | Initial lab LCP measured in local headless Chromium (`scripts/performance.mjs`). |
+| **Testing** | Jest (`tests/sentinel.test.ts`, `tests/prototype.test.ts`, `tests/qualityParameters.test.ts`, `auth.test.ts`, etc.), Firebase Emulators (`test:security`), standalone + React Playwright (`test:e2e`, `test:e2e:web`), and Ajv/OpenAPI checks (`verify:docs`). | Live `eval:ai` SafetyBench awaits API credentials. |
+| **Accessibility** | Axe WCAG 2.0/2.1 A/AA across routes & dark/light themes, keyboard Escape dialog handling, unique `aria-label` controls, EN/MR/HI inputs, reduced-motion gating. | Physical screen-reader device pass pending. |
 
-Other SafeRoute concerns include discreet notes, trusted contact access, retention, privacy and low-bandwidth use. Implemented sandbox paths and pending production claims are listed in the [feature register](FEATURE_REGISTER.md). The rubric below is used for alignment. No official score is assigned.
-
-[GDG Pune event and rubric](https://gdg.community.dev/events/details/google-gdg-pune-presents-build-with-gemini-pune-metro-edition-a-sprint-hackathon-on-a-moving-pune-metro-train/)
+For complete feature statuses and recorded run outputs, inspect [FEATURES.json](../FEATURES.json), [EVALUATION.json](../EVALUATION.json), [FINAL_QA_REPORT.md](../FINAL_QA_REPORT.md), and [REQUIREMENTS_AUDIT.md](../REQUIREMENTS_AUDIT.md).

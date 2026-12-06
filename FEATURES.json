@@ -198,21 +198,26 @@
     },
     {
       "id": "AI-001",
-      "name": "Gemini text and image draft",
+      "name": "Gemini multimodal draft and Sentinel analyzer",
       "module": "AI",
       "status": "blocked_configuration",
       "priority": "P0",
-      "description": "Send optional normalized image and description to Gemini and validate its structured response.",
+      "description": "Analyze messy text, audio recordings, and EXIF-stripped images with Gemini structured JSON output and bounded retries.",
       "source": [
         "src/prototype/gemini.ts",
+        "src/prototype/sentinel-gemini.ts",
+        "src/prototype/sentinel-media.ts",
+        "src/prototype/sentinel-service.ts",
         "src/prototype/routes.ts",
         "frontend/dashboard/workspace.mjs",
+        "frontend/web/src/pages/extra/sandbox/SentinelIntakePanel.tsx",
         "frontend/web/src/pages/extra/sandbox/SandboxReportForm.tsx"
       ],
       "tests": [
-        "tests/prototype.test.ts"
+        "tests/prototype.test.ts",
+        "tests/sentinel.test.ts"
       ],
-      "endpoint": "POST /api/prototype/draft",
+      "endpoint": "POST /api/prototype/sentinel/analyze",
       "frontend": "/prototype, /demo",
       "verification": "pending",
       "providers": [
@@ -224,7 +229,69 @@
         "EVALUATION.json"
       ],
       "security": "Public evidence or server-side configuration",
-      "limitations": "HTTP adapter and failover tested against mocks. Live credentials and model availability are required."
+      "limitations": "Multimodal adapters, media normalization, timeouts, retries, and manual failovers are verified against mocks. Live inference requires configured GEMINI_API_KEY and PROTOTYPE_GEMINI_MODEL."
+    },
+    {
+      "id": "SENT-001",
+      "name": "Sentinel multimodal incident intake and manual fallback",
+      "module": "Sentinel",
+      "status": "verified",
+      "priority": "P0",
+      "description": "Accept text, browser MediaRecorder voice audio, and JPEG/PNG/WebP images or screenshots in English, Marathi, and Hindi with opt-in GPS and immediate deterministic manual structuring when AI is absent.",
+      "source": [
+        "src/prototype/sentinel-schemas.ts",
+        "src/prototype/sentinel-media.ts",
+        "src/prototype/sentinel-service.ts",
+        "src/prototype/sentinel-context.ts",
+        "src/prototype/routes.ts",
+        "frontend/web/src/pages/extra/sandbox/VoiceNote.tsx",
+        "frontend/web/src/pages/extra/sandbox/SentinelIntakePanel.tsx",
+        "frontend/web/src/pages/extra/sandbox/DemoSandboxPage.tsx"
+      ],
+      "tests": [
+        "tests/sentinel.test.ts",
+        "browser-tests-web/react-sentinel.spec.ts"
+      ],
+      "endpoint": "POST /api/prototype/sentinel/manual",
+      "frontend": "/demo",
+      "verification": "automated",
+      "providers": [],
+      "dataStore": "Optional dedicated Firestore or in-memory sandbox",
+      "mobile": "Responsive web for the sandbox",
+      "evidence": [
+        "EVALUATION.json"
+      ],
+      "security": "Role and workspace scoped",
+      "limitations": "Local Chromium audio capture is synthetic/mocked in headless CI; hardware mic/camera fidelity depends on user device."
+    },
+    {
+      "id": "SENT-002",
+      "name": "Deterministic verification, epistemic separation, and policy actions",
+      "module": "Sentinel",
+      "status": "verified",
+      "priority": "P0",
+      "description": "Separate user claims, observations, validated metadata, corroboration, and unknowns before executing idempotent allowlisted actions (112 dialer dialog, trusted contact draft, persistent civic queue report, private note, JSON export).",
+      "source": [
+        "src/prototype/sentinel-verification.ts",
+        "src/prototype/sentinel-policy.ts",
+        "src/prototype/routes.ts",
+        "frontend/web/src/pages/extra/sandbox/SentinelIncidentView.tsx"
+      ],
+      "tests": [
+        "tests/sentinel.test.ts",
+        "browser-tests-web/react-sentinel.spec.ts"
+      ],
+      "endpoint": "POST /api/prototype/sentinel/incidents/{id}/actions",
+      "frontend": "/demo",
+      "verification": "automated",
+      "providers": [],
+      "dataStore": "Optional dedicated Firestore or in-memory sandbox",
+      "mobile": "Responsive web for the sandbox",
+      "evidence": [
+        "EVALUATION.json"
+      ],
+      "security": "Role and workspace scoped",
+      "limitations": "Allowlisted 112/contact actions hand off locally or persist in sandbox; external SMS/police dispatch requires regulatory approval."
     },
     {
       "id": "AI-002",
@@ -551,10 +618,13 @@
         "public/prototype/evaluation.html",
         "public/prototype/prototype.css",
         "frontend/web/src/pages/extra/sandbox/DemoSandboxPage.tsx",
+        "frontend/web/src/pages/extra/sandbox/SentinelIntakePanel.tsx",
+        "frontend/web/src/pages/extra/sandbox/SentinelIncidentView.tsx",
         "frontend/web/src/pages/public/landing/LandingHero.tsx"
       ],
       "tests": [
         "browser-tests/prototype.spec.ts",
+        "browser-tests-web/react-sentinel.spec.ts",
         "scripts/verify-web-browser.mjs"
       ],
       "endpoint": null,
@@ -631,23 +701,27 @@
     },
     {
       "id": "OPS-001",
-      "name": "Cloud Run release package",
+      "name": "Multi-service Vercel and Cloud Run packaging",
       "module": "Deployment",
-      "status": "blocked_configuration",
+      "status": "partial",
       "priority": "P0",
-      "description": "Build an isolated container with liveness and readiness endpoints.",
+      "description": "Configure multi-service Vercel hosting (Express API + Vite SPA) and Cloud Run container with liveness and readiness probes.",
       "source": [
+        "vercel.json",
         "Dockerfile",
+        "src/app.ts",
         "src/prototype/server.ts",
         "src/prototype/routes.ts"
       ],
       "tests": [
-        "tests/prototype.test.ts"
+        "tests/prototype.test.ts",
+        "tests/qualityParameters.test.ts"
       ],
       "endpoint": "GET /api/ready",
       "frontend": null,
-      "verification": "pending",
+      "verification": "automated",
       "providers": [
+        "Vercel",
         "Google Cloud Run",
         "Firestore"
       ],
@@ -657,7 +731,7 @@
         "EVALUATION.json"
       ],
       "security": "Public evidence or server-side configuration",
-      "limitations": "No deployed Cloud Run service or live datastore verification yet."
+      "limitations": "Simulated locally under VERCEL=1 runtime guards; live API health check and environment secrets require verification against https://nirbhaya-ebon.vercel.app."
     }
   ]
 }

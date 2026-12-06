@@ -27,8 +27,12 @@
     </div>
     <section aria-labelledby="results-title">
       <div class="section-heading"><div><h2 id="results-title">Verification</h2><p id="release">Loading release evidence…</p></div></div>
-      <div class="routes" id="metrics" aria-live="polite"></div>
-      <p id="test-details" class="muted evidence-detail"></p>
+      <div class="routes" id="metrics" aria-live="polite" style="min-height:132px">
+        <article class="route-card" aria-hidden="true"><h3 class="tag">Unit and API tests</h3><p class="metric">…</p><p class="muted">Loading run summary</p></article>
+        <article class="route-card" aria-hidden="true"><h3 class="tag">Browser checks</h3><p class="metric">…</p><p class="muted">Loading run summary</p></article>
+        <article class="route-card" aria-hidden="true"><h3 class="tag">Gemini SafetyBench</h3><p class="metric">…</p><p class="muted">Loading run summary</p></article>
+      </div>
+      <p id="test-details" class="muted evidence-detail" style="min-height:22px"></p>
     </section>
     <section aria-labelledby="features-title" id="features">
       <div class="section-heading"><div><h2 id="features-title">Feature register</h2><p id="feature-count">Loading registered features…</p></div>

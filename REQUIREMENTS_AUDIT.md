@@ -1,26 +1,49 @@
-# Sentinel requirement traceability
+# Nirbhaya Requirements Audit (PromptWars Sentinel S01–S12 & Platform R01–R20)
 
-Results cover the local React application, isolated sandbox and emulator-backed product. Provider contract tests use controlled responses. The local service reported Gemini unavailable.
+This audit traces both the **PromptWars x HackAegis** multimodal Sentinel requirements (`S01–S12`) and foundational **Nirbhaya** platform safety/privacy requirements (`R01–R20`) directly to source files, runtime enforcement, automated verification, and remaining honest limitations.
 
-| ID | Requirement | Implementation and relevant surface | Endpoint | Acceptance check and actual result | Remaining work | Status |
-|---|---|---|---|---|---|---|
-| R01 | Genuine unstructured input | SandboxReportForm accepts arbitrary commuter descriptions | /api/prototype/reports | Submitted a custom observation and read it back from the downloaded record | — | Verified working |
-| R02 | Text, audio and images | Report form, camera input, VoiceNote | /api/prototype/draft | Text submitted, synthetic audio recorded and discarded, image adapter contract passed | Gemini audio interpretation and physical device capture | Partially implemented |
-| R03 | Actual Gemini pipeline | Server Gemini provider with model selection and timeout | /api/prototype/draft | Provider adapter test passed, local service had no configured provider | Exercise a live configured model | Blocked |
-| R04 | Validated structured incident | Existing Zod civic draft schema validates category, observation, summary and unknowns | /api/prototype/draft | Malformed provider output rejected | Extend beyond civic incidents | Partially implemented |
-| R05 | Distinguish evidence, claims and unknowns | Editable observation and unknowns, illustrative field notes | /api/prototype/draft | Preview and review fields exercised | Separate attributed allegations for harassment inputs | Partially implemented |
-| R06 | Verification from actual checks | SandboxReports displays server-driven moderation and independent closure | /api/prototype/reports/{id}/action | Role-dependent review, confirmation and closure passed | Cross-source conflict and duplicate-media checks | Partially implemented |
-| R07 | Meaningful actions | Report submission, review, deletion and JSON export | /api/prototype/reports | Submitted, exported and deleted a synthetic record | Broader intent-specific assistance | Partially implemented |
-| R08 | Isolated end-to-end action | Field note passes from homepage to editable sandbox report | /api/prototype/reports | Full-stack browser test observed submission and deletion | — | Verified working |
-| R09 | Emergency access without AI | SafetyDock and manual dialer links | Browser tel links | Browser verified dialer destinations with Gemini unavailable | — | Verified working |
-| R10 | Demonstrate societal benefit | Civic report travels from commuter to independent closure | /api/prototype/reports/{id}/action | Tested case transition sequence | Measure real-world outcomes in a pilot | Verified working |
-| R11 | Natural communication to complex systems | Gemini drafting and manual report-to-queue path | /api/prototype/draft | Adapter and manual path passed separately | Live provider end-to-end test | Partially implemented |
-| R12 | Explain proposed actions | Field-note preview explains pending review and missing evidence | Client preview | Selected access barrier and opened its editable note | Incident-specific rationales for all actions | Partially implemented |
-| R13 | Consent and privacy | Role-filtered sandbox, opt-in journey controls, ephemeral local audio | /api/prototype/journey | Session separation, private notes, consent and acknowledgement passed | — | Verified working |
-| R14 | Arbitrary judge inputs | Open synthetic workspace and editable report | /api/prototype/state | Unauthenticated custom report and download passed | Arbitrary live multimodal interpretation | Partially implemented |
-| R15 | Responsive, accessible interface | LandingHero, public navigation, Sentinel three-region workspace | React routes | Five-width layout checks and automated WCAG checks passed | Physical-device and assistive-technology review | Partially implemented |
-| R16 | Provider failure fallback | Unavailable-provider notice and manual submission | /api/prototype/state | Submitted successfully with Gemini unavailable | Live timeout and provider quota exercise | Partially implemented |
-| R17 | Essential navigation and controls | Homepage CTAs, language switch, report queue, map, safety dock | Multiple | Full-stack browser suite passed | Exhaustive hardware/provider combinations | Partially implemented |
-| R18 | Distinguish demo data | Field note modal and sandbox carry fictional/synthetic labels | /api/prototype/state | Browser opened the labelled preview and independent sandbox | — | Verified working |
-| R19 | Hosted access | Local deployment targets exist | Deployment dependent | Local Vite and Express connectivity passed | Authorized public origin and hosted verification | Blocked |
-| R20 | Evidence-backed claims | Browser, unit, integration and docs checks | Multiple | Results recorded in FINAL_QA_REPORT.md | Live-provider and hosted evidence pending | Partially implemented |
+---
+
+## Part 1 — PromptWars Multimodal Sentinel Pipeline (`S01–S12`)
+
+| ID | Requirement | Status | Implementation Surface | Automated Verification | Honest Limits |
+| --- | --- | --- | --- | --- | --- |
+| `S01` | Audio-only, image-only, text-only, and multimodal intake (EN/MR/HI/mixed) | `verified` | `SentinelIntakePanel.tsx`, `VoiceNote.tsx`, `sentinel-schemas.ts` | `tests/sentinel.test.ts`, `browser-tests-web/react-sentinel.spec.ts` | Browser mic audio in headless CI uses synthetic MediaStream/fixtures |
+| `S02` | Real voice audio Blob capture & base64 upload up to 4 MB / 60s | `verified` | `VoiceNote.tsx`, `sentinel-media.ts`, `api.ts` | `tests/sentinel.test.ts` (WAV/WebM magic-byte validation), `react-sentinel.spec.ts` | Hardware microphone quality depends on client OS permissions |
+| `S03` | Image & screenshot validation + EXIF/GPS metadata stripping | `verified` | `sentinel-media.ts` (`sharp` re-encode), `gemini.ts` | `tests/sentinel.test.ts`, `tests/prototype.test.ts` | Client still sees temporary local preview prior to submit |
+| `S04` | Parallel public context enrichment (Pune assistance facilities + Open-Meteo) | `verified` | `sentinel-context.ts` (5-min TTL cache, `AbortController`) | `tests/sentinel.test.ts` (disabled cleanly in `NODE_ENV=test`) | Non-Pune global coordinates use nearest configured baseline facilities |
+| `S05` | Gemini structured extraction with timeout, single retry, and request deduplication | `blocked_configuration` (mock `verified`) | `sentinel-gemini.ts`, `sentinel-service.ts` | `tests/sentinel.test.ts` (retry on `503`, fail-closed on malformed JSON, in-flight dedup) | Live inference needs `GEMINI_API_KEY` + `PROTOTYPE_GEMINI_MODEL` |
+| `S06` | Deterministic manual fallback keeping full workflow functional without AI | `verified` | `POST /api/prototype/sentinel/manual`, `sentinel-service.ts` | `tests/sentinel.test.ts`, `react-sentinel.spec.ts` | Manual classifier uses bounded multilingual keyword heuristics |
+| `S07` | Epistemic separation (*Claims*, *Observations*, *Metadata*, *Unknowns*, *Corroboration*) | `verified` | `sentinel-verification.ts`, `SentinelIncidentView.tsx` | `tests/sentinel.test.ts` (verification downgrade/corroboration checks) | Never auto-marks AI text as independently corroborated |
+| `S08` | Deterministic GPS freshness & corridor corroboration/expiry checks | `verified` | `sentinel-verification.ts`, `workspace.ts` | `tests/sentinel.test.ts` | Sandbox uses synthetic Pune segments |
+| `S09` | Permission-gated allowlisted action execution with `requestId` idempotency | `verified` | `sentinel-policy.ts`, `SentinelIncidentView.tsx` | `tests/sentinel.test.ts`, `react-sentinel.spec.ts` | No autonomous `112` dial or external SMS broadcast |
+| `S10` | Real end-to-end sandbox state persistence (`submit_civic_observation` -> 5-role queue, private note) | `verified` | `sentinel-policy.ts`, `routes.ts`, `SandboxReports.tsx` | `tests/sentinel.test.ts`, `react-sentinel.spec.ts` | Persisted to sandbox store (`MemoryWorkspaceStore` / dedicated Firestore) |
+| `S11` | Production Vercel deployment & API crash resilience (`VERCEL=1`, lazy `sharp`, ADC guard) | `partial` | `vercel.json`, `src/app.ts`, `src/prototype/gemini.ts`, `frontend/web/src/services/api.ts` | `tests/qualityParameters.test.ts` + post-push live probe on `nirbhaya-ebon.vercel.app` | Live Gemini route still requires `GEMINI_API_KEY` on Vercel |
+| `S12` | Automated WCAG AA accessibility, Escape dialogs, reduced-motion, bundle efficiency | `verified` | `SentinelIncidentView.tsx`, `DeferredViewport`, `PuneSafetyMap.tsx` | `react-sentinel.spec.ts`, `scripts/performance.mjs` | Physical screen-reader handset audit pending |
+
+---
+
+## Part 2 — Foundational Safety & Civic Platform (`R01–R20`)
+
+| ID | Requirement | Status | Implementation & Verification |
+| --- | --- | --- | --- |
+| `R01` | Immediate zero-login civic sandbox + field-note handoff | `verified` | `DemoSandboxPage.tsx`, `SentinelPreview.tsx`, `browser-tests/prototype.spec.ts` |
+| `R02` | Ephemeral local/Sentinel voice recording playback | `verified` | `VoiceNote.tsx` + CSP `mediaSrc: ["'self'", "blob:"]`, `tests/sentinel.test.ts` |
+| `R03` | Live Gemini multimodal cloud inference | `blocked_configuration` | `src/prototype/gemini.ts`, `sentinel-gemini.ts`, `scripts/safetybench.mjs` (`GEMINI_API_KEY` required) |
+| `R04` | Multilingual UI & input (EN / MR / HI) | `verified` | `SentinelIntakePanel.tsx`, `tests/sentinel.test.ts`, `prototype.spec.ts` |
+| `R05` | 5-role non-self-closing civic workflow | `verified` | `src/prototype/workspace.ts` (`resident -> reviewer -> neighbour -> officer -> reviewer`) |
+| `R06` | Structured JSON incident & observation export | `verified` | `SentinelIncidentView.tsx`, `SandboxReports.tsx`, `react-sentinel.spec.ts` |
+| `R07` | Route preference filtering & `Unknown` honesty | `verified` | `frontend/dashboard/routes.mjs`, `SandboxReports.tsx`, `threatFusion.service.ts` |
+| `R08` | Consent-first trusted circles (`shareRedWithParent` & `revoke_friend`) | `verified` | `workspace.ts`, `tests/prototype.test.ts`, `prototype.spec.ts` |
+| `R09` | Discreet Yellow Ping, Red SOS & `expected_shutdown` grace window | `verified` | `workspace.ts`, `emergency.service.ts`, `tests/prototype.test.ts`, `e2e.test.ts` |
+| `R10` | SafetyDock & `tel:112` / `tel:181` / SMS confirmation handoffs | `verified` | `SafetyDock.tsx`, `SentinelIncidentView.tsx`, `scripts/verify-web-browser.mjs` |
+| `R11` | Cross-user & ward isolation (`outsider` blocked `403`, private note owner-only) | `verified` | `src/prototype/workspace.ts`, `tests/prototype.test.ts` |
+| `R12` | Firebase Firestore & Storage Security Rules (Phase 12 moderator boundaries) | `verified` | `firestore.rules`, `storage.rules`, `tests/firebase-policy.test.mjs` |
+| `R13` | Prompt-injection defense & zero AI tool-calling authority | `verified` | `sentinel-gemini.ts`, `gemini.ts`, `tests/prototype.test.ts`, `tests/sentinel.test.ts` |
+| `R14` | Geo coordinate quantization (~110m) & EXIF/GPS image stripping | `verified` | `src/utils/geospatial.ts`, `sentinel-media.ts`, `gemini.ts` |
+| `R15` | 48-hour user data erasure queue (`DataErasureService`) | `implemented` | `src/services/dataErasure.service.ts`, prior-work API |
+| `R16` | Three.js 3D mobility scene + Leaflet + Google Maps SDK graceful fallback | `verified` | `Hero3DMobilityScene.tsx`, `PuneSafetyMap.tsx`, `GoogleSafetyMap.tsx` |
+| `R17` | Community forums, metro pods, meetups & explicit simulated voice disclosure | `partial` | `CommunityModulesPages.tsx`, `VoiceChatDisclosure.tsx` |
+| `R18` | Responsive 320px–1600px layout + WCAG 2.0/2.1 A/AA light & dark themes | `verified` | `prototype.spec.ts`, `react-sentinel.spec.ts` (`@axe-core/playwright`) |
+| `R19` | Public HTTPS cloud hosting (`https://nirbhaya-ebon.vercel.app`) | `partial` | Multi-service `vercel.json` + Express & Vite builds; verified post-deploy in `FINAL_QA_REPORT.md` |
+| `R20` | Machine-readable AI discovery & verifiable claims (`/llms.txt`, `EVALUATION.json`) | `verified` | `scripts/verify-docs.mjs`, `OpenAPI 3.1`, `FEATURES.json` |

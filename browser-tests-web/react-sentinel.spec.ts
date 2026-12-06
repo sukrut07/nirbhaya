@@ -23,8 +23,7 @@ test.describe('Nirbhaya React SPA + Sentinel E2E', () => {
     await expect(page.getByText(/Reported stalking or following/i)).toBeVisible();
 
     // Save private resident-only incident record & verify end-to-end acknowledgement
-    const privateRecordCard = page.locator('div').filter({ hasText: 'Save private resident-only incident record' }).first();
-    await privateRecordCard.getByRole('button', { name: /Confirm & execute/i }).click();
+    await page.getByRole('button', { name: /Confirm and execute: Save private resident-only incident record/i }).click();
     await expect(page.getByText(/Private incident record saved/i)).toBeVisible();
 
     // Load Scenario B (image-only pedestrian infrastructure hazard), structure, and submit to civic queue
@@ -34,10 +33,9 @@ test.describe('Nirbhaya React SPA + Sentinel E2E', () => {
     // Custom judge text edit + submit civic observation into persistent report queue
     await page.getByPlaceholder(/Describe what happened/i).fill('Cracked dark pavement near metro gate entrance');
     await page.getByRole('button', { name: /Structure & verify manually/i }).click();
-    const submitCivicCard = page.locator('div').filter({ hasText: 'Submit structured observation to civic review queue' }).first();
-    await submitCivicCard.getByRole('button', { name: /Confirm & execute/i }).click();
+    await page.getByRole('button', { name: /Confirm and execute: Submit structured observation to civic review queue/i }).click();
     await expect(page.getByText(/Civic observation persisted in sandbox review queue/i)).toBeVisible();
-    await expect(page.locator('article').first()).toContainText(/Cracked dark pavement/i);
+    await expect(page.locator('article').filter({ hasText: 'Cracked dark pavement' }).first()).toBeVisible();
 
     // Export incident JSON record
     const [download] = await Promise.all([
@@ -47,8 +45,7 @@ test.describe('Nirbhaya React SPA + Sentinel E2E', () => {
     expect(download.suggestedFilename()).toMatch(/^nirbhaya-sentinel-.*\.json$/);
 
     // Keyboard Escape dismissal on manual 112 dialer dialog
-    const dialerCard = page.locator('div').filter({ hasText: 'Open emergency dialer (112)' }).first();
-    await dialerCard.getByRole('button', { name: /Confirm & execute/i }).click();
+    await page.getByRole('button', { name: /Confirm and execute: Open emergency dialer \(112\)/i }).click();
     await expect(page.getByRole('dialog', { name: /Open 112 phone dialer/i })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog', { name: /Open 112 phone dialer/i })).toBeHidden();
@@ -76,8 +73,8 @@ test.describe('Nirbhaya React SPA + Sentinel E2E', () => {
 
     await page.goto('/demo');
     await expect(page.getByRole('heading', { level: 1, name: 'Nirbhaya Sentinel' })).toBeVisible();
-    await page.getByRole('button', { name: 'Record voice note' }).click();
-    await expect(page.getByText(/Microphone unavailable/i)).toBeVisible();
+    await page.getByRole('button', { name: 'Record voice note' }).first().click();
+    await expect(page.getByText(/Microphone unavailable/i).first()).toBeVisible();
     await page.getByRole('button', { name: /Attach optional GPS/i }).click();
     await expect(page.getByText(/Location permission declined/i)).toBeVisible();
     const scrollOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);

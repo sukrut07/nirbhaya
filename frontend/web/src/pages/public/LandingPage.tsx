@@ -14,7 +14,7 @@ import {
   TrustedCircleIllustration,
 } from '@/components/brand/NirbhayaBrand';
 import { CaseLifecycleFunnel, CivicActivityAreaChart } from '@/components/charts/LazyNirbhayaCharts';
-import { NearbyWorkspace } from '@/components/nearby/NearbyWorkspace';
+import { NearbyWorkspace } from '@/components/nearby/LazyNearbyWorkspace';
 import { DeferredViewport, WidgetLoadingFallback } from '@/components/ui/AsyncBoundaries';
 import { Badge, Button, LinkButton, Card, Interactive3DCard } from '@/components/ui/Primitives';
 import { UI_COPY } from '@/lib/i18n';

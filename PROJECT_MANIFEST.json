@@ -1,123 +1,112 @@
 {
   "schemaVersion": 1,
   "name": "Nirbhaya",
-  "project_name": "Nirbhaya",
-  "project_version": "1.0.0",
-  "tagline": "Freedom in Every Step. · Women Backing Women.",
+  "tagline": "Freedom in Every Step — Multimodal Intent-to-Action Civic & Personal Safety Platform",
   "version": "1.0.0",
-  "description": "Privacy-conscious women's solidarity, informed urban mobility, consent-scoped safety coordination, and closed-loop civic accountability platform for Pune Metro corridors.",
-  "problemStatement": "SafeRoute — Safer Journeys, Stronger Communities",
-  "problem_statement": "SafeRoute — Safer Journeys, Stronger Communities",
-  "competition": "Build with Gemini — Pune Metro Edition",
-  "track": "Urban Mobility",
-  "submission_track": "Urban Mobility / SafeRoute",
+  "description": "Nirbhaya is a privacy-hardened multimodal safety coordination, informed urban mobility, and closed-loop civic accountability application. Nirbhaya Sentinel bridges unstructured text, voice audio, images/screenshots, opt-in GPS, and public weather/facility context to deterministically verified, permission-gated actions.",
+  "problemStatement": "PromptWars x HackAegis — Gemini-powered App that acts as a universal bridge between human intent and complex systems by transforming unstructured real-world inputs (voice, photos, screenshots, traffic/corridor reports, weather context) into structured, verified, life-saving actions.",
+  "problem_statement": "PromptWars x HackAegis — Multimodal intent-to-action bridge for personal safety and urban corridor accountability",
+  "competition": "PromptWars x HackAegis (building transparently on prior work from Build with Gemini — Pune Metro Edition / SafeRoute)",
+  "track": "Societal Benefit & Safety Coordination",
+  "submission_track": "Multimodal Societal Benefit / Safety & Civic Accountability",
   "audience": [
-    "Pune Metro riders",
-    "Women and gender-diverse commuters",
-    "Riders who need step-free access",
-    "Students, working women, campuses, employers and civic reviewers"
-  ],
-  "target_audience": [
-    "Pune Metro commuters",
-    "College students and working women",
-    "Commuters requiring step-free transit access",
-    "Universities, workplaces, transit operators and municipal ward teams"
+    "Daily urban transit and Pune Metro commuters",
+    "Women and gender-diverse commuters managing late-evening or low-connectivity travel",
+    "Disabled and step-free accessibility riders",
+    "Authorized trusted friends and family circles",
+    "Institutional ward stewards, campuses, and station coordinators"
   ],
   "modules": [
-    "Sentinel civic field-note preview & intake",
-    "Ephemeral local voice note capture & playback",
-    "Civic reports & five-role independent closure",
-    "JSON observation packet export",
-    "Route observations & unknown gating",
-    "Private journey sandbox & QuickTour guide",
-    "Trusted safety circles",
-    "Community forums, pods and events",
-    "Web of trust and vouching",
-    "Threat fusion intelligence",
-    "Institutional ward dashboard",
-    "Evaluation centre & R01-R20 audit"
-  ],
-  "product_modules": [
-    "Nirbhaya Sentinel field-note handoff, local VoiceNote capture, QuickTour and JSON export",
-    "Civic reports and five-role independent closure",
-    "Preference-aware route comparisons and unknown gating",
-    "Consent-scoped safety sessions, Yellow Ping and Red SOS",
-    "Community forums, commute pods, walk events and direct messages",
-    "Peer vouching and karma referrals",
-    "Owner-isolated private incident vault and 48-hour data erasure",
-    "Institutional ward analytics dashboard",
-    "Public evaluation portal, SafetyBench and AI discoverability layer"
-  ],
-  "keyDifferentiators": [
-    "Dual-surface isolation separating the zero-credential Sentinel sandbox (/demo, /prototype, /api/prototype/*) from the Firebase Auth + 27-collection Firestore product workspace (/api/v1/*)",
-    "Deterministic emergency consent, check-in deadlines and five-role report transitions strictly decoupled from Gemini LLM inference",
-    "Epistemic humility returning UNKNOWN (never 'Safe') below 0.3 telemetry coverage or on expired observations, with NCRB crime baselines capped at 15%",
-    "EXIF/GPS-stripped JPEG normalization via sharp before Gemini calls, 3-decimal (~110m) coordinate quantization, Phase 12 moderator Firestore isolation, and browser-only VoiceNote audio",
-    "Guided field-note preview handoff (SentinelPreview -> SandboxReportForm), 3-stop QuickTour inside SafetyDock, and downloadable JSON observation packets"
+    "Nirbhaya Sentinel Multimodal Pipeline (Input -> Gemini/Manual Understanding -> Verification -> Allowlisted Actions)",
+    "Closed-Loop 5-Role Civic Infrastructure Accountability",
+    "Consent-First Trusted Circles, Yellow Ping, Red SOS & Offline Grace Windows",
+    "Preference-Aware Route Risk & Deterministic ThreatFusionEngine (UNKNOWN Gating)",
+    "Web of Trust, Community Forums, Commute Pods & Tenant-Scoped Institutional Portal",
+    "Public Evaluation Ledger, SafetyBench & AI Discoverability"
   ],
   "stack": [
-    "TypeScript",
-    "React 19",
-    "Vite 6",
+    "React 19.1",
+    "TypeScript 5.8",
+    "Vite 6.3",
     "Tailwind CSS v4",
-    "Three.js",
-    "Recharts",
-    "Leaflet / OpenStreetMap + Google Maps JS SDK loader",
-    "Express 4",
-    "Cloud Firestore & Storage Rules",
-    "Gemini Developer API (optional)",
-    "Playwright + Jest + Firebase Emulators"
+    "Three.js 0.187",
+    "Leaflet / OpenStreetMap",
+    "Google Maps JS SDK",
+    "Recharts 3.1",
+    "Express 4.21",
+    "Node.js >=22.19",
+    "Zod 4.6",
+    "sharp 0.35",
+    "Firebase Admin 14.5 & Auth/Firestore/Storage Emulators",
+    "Gemini Developer API (REST & @google/generative-ai)",
+    "Jest, Playwright, @axe-core/playwright, Lighthouse, Ajv"
   ],
-  "technology_stack": {
-    "frontend_product": ["React 19.1", "TypeScript 5.8", "Vite 6.3", "Tailwind CSS v4", "Three.js 0.187", "Recharts 3.1", "Leaflet 1.9 / React Leaflet 5", "Google Maps JS SDK dynamic loader", "Motion", "GSAP", "TanStack Query", "qrcode.react"],
-    "frontend_prototype": ["HTML5", "CSS3", "esbuild bundled ES modules (frontend/dashboard/)"],
-    "backend": ["Node.js >=22.19", "Express 4.21", "TypeScript 5.7", "Helmet 8", "Zod 4.6", "sharp 0.35"],
-    "database_and_auth": ["Firebase Admin 14.5", "Cloud Firestore (27 collections)", "Cloud Storage", "MemoryWorkspaceStore / FirestoreWorkspaceStore"],
-    "ai_and_geospatial": ["Gemini Developer API REST + @google/generative-ai", "Haversine / Geohash / Quantization / Weighted Fusion (Models A, B, C, Env)"],
-    "qa_and_validation": ["Jest 29.7", "Playwright 1.65", "@axe-core/playwright", "@firebase/rules-unit-testing", "Lighthouse 13.6", "Ajv 8", "SwaggerParser 13"]
-  },
   "aiProviders": [
-    "Gemini Developer API (optional)",
-    "ElevenLabs (planned / scripted stub only)"
+    "Google Gemini Developer API (requires GEMINI_API_KEY + PROTOTYPE_GEMINI_MODEL)",
+    "Deterministic Sentinel Manual Fallback Engine",
+    "Open-Meteo Weather & OSM Public Facility Context"
   ],
   "geminiUseCases": [
-    "Multimodal civic report drafting with EXIF-stripped JPEG media",
-    "Structured JSON validation in English, Marathi and Hindi",
-    "Prior-work translation, moderation pre-screening and text structuring with rule-based fallback"
+    "Multimodal incident analysis across unstructured EN/MR/HI text, voice audio recordings, and EXIF-stripped JPEG/PNG/WebP photos/screenshots into validated SentinelIncident JSON",
+    "Multilingual civic infrastructure draft extraction (civic-draft-v1) with strict prompt-injection isolation and unknown-field reporting",
+    "Prior-work translation and community content moderation with deterministic keyword/dictionary fallbacks"
   ],
-  "ai_capabilities": {
-    "gemini_civic_draft": "Implemented in src/prototype/gemini.ts (server-side, EXIF stripped via sharp, strict Zod JSON schema, manual fallback, live key required)",
-    "gemini_legacy_helpers": "Partial in src/services/ai.service.ts with deterministic keyword/dictionary fallback",
-    "voice_note_local": "Implemented in frontend/web/src/pages/extra/sandbox/VoiceNote.tsx (ephemeral browser MediaRecorder + local playback; zero audio sent to Gemini)",
-    "voice_transcription": "Planned / scripted stub only (provider: simulated_speech_engine)"
-  },
-  "implementation_summary": {
-    "canonicalFeaturesRegistered": 24,
-    "verified": 9,
+  "featureCounts": {
+    "total": 26,
+    "verified": 11,
     "implemented": 2,
     "sandbox": 3,
-    "partial": 5,
-    "blocked_configuration": 2,
+    "partial": 6,
+    "blocked_configuration": 1,
     "approval_required": 2,
     "planned": 1
   },
-  "evaluation_summary": {
-    "manifestSource": "EVALUATION.json",
-    "qaReport": "FINAL_QA_REPORT.md",
-    "requirementsAudit": "REQUIREMENTS_AUDIT.md",
-    "safetyBenchDataset": "evaluation/datasets/nirbhaya-safetybench.jsonl",
-    "safetyBenchCases": 24,
-    "liveGeminiStatus": "blocked_without_api_key"
-  },
-  "discoverabilityEndpoints": [
+  "routes": [
+    "/",
+    "/demo",
+    "/evaluation",
+    "/prototype",
+    "/docs",
+    "/about",
+    "/features",
+    "/community/about",
+    "/institutions",
+    "/resources",
+    "/roadmap",
+    "/login",
+    "/register",
+    "/onboarding",
+    "/dashboard",
+    "/dashboard/explore",
+    "/dashboard/community",
+    "/dashboard/safety-circles",
+    "/dashboard/emergency",
+    "/dashboard/report",
+    "/institution"
+  ],
+  "endpoints": [
+    "/api/health",
+    "/api/ready",
+    "/api/system/status",
+    "/api/system/maps-config",
+    "/api/prototype/state",
+    "/api/prototype/draft",
+    "/api/prototype/sentinel/analyze",
+    "/api/prototype/sentinel/manual",
+    "/api/prototype/sentinel/incidents",
+    "/api/prototype/sentinel/incidents/{id}/actions",
+    "/api/prototype/sentinel/smoke",
+    "/api/prototype/reports",
+    "/api/prototype/journey",
+    "/api/v1/*"
+  ],
+  "discoveryEndpoints": [
     "/llms.txt",
     "/.well-known/llms.txt",
     "/llms-full.txt",
-    "/.well-known/llms-full.txt",
     "/robot.md",
     "/ROBOT.md",
     "/ai.txt",
-    "/.well-known/ai.txt",
     "/humans.txt",
     "/.well-known/security.txt",
     "/security.txt",
@@ -136,8 +125,8 @@
     "032e4323ee124f00a81c41e6f77ff9e694262d68",
     "a08847f65844b6633922a25046ddfbe36a0831b7"
   ],
-  "liveUrl": null,
-  "deployment_url": null,
+  "liveUrl": "https://nirbhaya-ebon.vercel.app",
+  "deployment_url": "https://nirbhaya-ebon.vercel.app",
   "documentationRoute": "/evaluation",
   "documentation_url": "/docs",
   "demoRoute": "/prototype",
@@ -145,22 +134,20 @@
   "demoVideoUrl": null,
   "license": "UNLICENSED",
   "licence": "UNLICENSED",
-  "deploymentStatus": "local_prototype",
-  "implementationStatus": "prior_work",
+  "deploymentStatus": "deployed",
+  "implementationStatus": "sentinel_multimodal_recovery_and_prior_work",
   "verification": "/evidence/evaluation.json",
-  "source_revision": "454de2e5bc09580d133010e1e89253cb8fdd3322",
-  "generated_at": "2026-12-06T10:25:00.000Z",
   "limitations": [
     "Synthetic accounts, sample wards and illustrative route segments in sandbox",
     "No live 112 police dispatch, commercial SMS gateway or Aadhaar eKYC",
     "Powered-off handsets and background web browsers cannot transmit continuous GPS",
-    "Gemini live SafetyBench benchmark blocked without GEMINI_API_KEY and PROTOTYPE_GEMINI_MODEL",
-    "Public cloud HTTPS deployment awaits authorized cloud project provisioning"
+    "Gemini live cloud inference requires GEMINI_API_KEY and PROTOTYPE_GEMINI_MODEL configured in runtime env",
+    "Multilingual SafetyBench run awaits live Gemini credentials; manual fallback executes deterministically when absent"
   ],
   "known_limitations": [
-    "Live Gemini benchmark blocked without API credentials",
-    "ElevenLabs voice pipeline is simulated/planned only; Sentinel VoiceNote stays local in browser",
+    "Live Gemini benchmark requires GEMINI_API_KEY + PROTOTYPE_GEMINI_MODEL",
+    "Allowlisted 112 dialer and SMS helpers require human confirmation; no autonomous alert dispatch occurs",
     "No live police CAD, carrier location ping or UIDAI Aadhaar integration",
-    "Public HTTPS deployment pending Cloud Run / Vercel provisioning"
+    "ElevenLabs external voice synthesis remains simulated/planned while Sentinel VoiceNote records real browser audio blobs for multimodal Gemini or manual intake"
   ]
 }

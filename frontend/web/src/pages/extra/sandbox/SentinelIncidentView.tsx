@@ -222,6 +222,7 @@ export function SentinelIncidentView({
                   size="sm"
                   variant={action.actionType === 'open_emergency_dialer_112' ? 'emergency' : action.permitted ? 'secondary' : 'outline'}
                   disabled={busy || !action.permitted}
+                  aria-label={`${action.status === 'executed' || action.status === 'acknowledged' ? 'Run again' : 'Confirm and execute'}: ${action.title}`}
                   onClick={() => void triggerAction(action)}
                 >
                   {action.status === 'executed' || action.status === 'acknowledged' ? 'Run again' : 'Confirm & execute'}

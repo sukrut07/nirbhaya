@@ -11,7 +11,9 @@ Generated from [FEATURES.json](../FEATURES.json). The original 137-feature speci
 | CIVIC-005 | Route preferences and unknown conditions | verified | Uses three illustrative Pune segments. No live routing or safety guarantee. |
 | CIVIC-006 | Synthetic institutional analytics | sandbox | Demo timings and counts have no real-world significance. |
 | CIVIC-007 | Production municipal resolution and impact measurement | approval required | Requires real institutional participation and consent. |
-| AI-001 | Gemini text and image draft | blocked configuration | HTTP adapter and failover tested against mocks. Live credentials and model availability are required. |
+| AI-001 | Gemini multimodal draft and Sentinel analyzer | blocked configuration | Multimodal adapters, media normalization, timeouts, retries, and manual failovers are verified against mocks. Live inference requires configured GEMINI_API_KEY and PROTOTYPE_GEMINI_MODEL. |
+| SENT-001 | Sentinel multimodal incident intake and manual fallback | verified | Local Chromium audio capture is synthetic/mocked in headless CI; hardware mic/camera fidelity depends on user device. |
+| SENT-002 | Deterministic verification, epistemic separation, and policy actions | verified | Allowlisted 112/contact actions hand off locally or persist in sandbox; external SMS/police dispatch requires regulatory approval. |
 | AI-002 | Marathi, Hindi and English report inputs | verified | Browser test uses Marathi. Live translation adequacy and full UI localization are pending. |
 | AI-003 | Legacy text translation and moderation | partial | Legacy only. Live provider output and a human moderation study have not been verified. |
 | AI-004 | ElevenLabs voice assistance | planned | The existing endpoint only returns a scripted transcript, labelled simulated. |
@@ -27,6 +29,6 @@ Generated from [FEATURES.json](../FEATURES.json). The original 137-feature speci
 | WEB-001 | Responsive reporting and evidence pages | verified | Measurements cover local Chromium. Native and assistive-technology device testing remain pending. |
 | WEB-002 | Prior-work PWA shell and route maps | partial | The isolated sandbox ships a lightweight list instead of a map. No offline report queue or installed-device validation. |
 | EVAL-001 | Public evaluation and discoverability | verified | Crawler links need the deployed canonical HTTPS origin. |
-| OPS-001 | Cloud Run release package | blocked configuration | No deployed Cloud Run service or live datastore verification yet. |
+| OPS-001 | Multi-service Vercel and Cloud Run packaging | partial | Simulated locally under VERCEL=1 runtime guards; live API health check and environment secrets require verification against https://nirbhaya-ebon.vercel.app. |
 
 See the canonical registry for API routes, source paths and test evidence.

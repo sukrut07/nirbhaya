@@ -2,11 +2,11 @@
 
 **Freedom in Every Step. · Women Backing Women.**
 
-Nirbhaya is a privacy-conscious women's solidarity, informed urban mobility, emergency coordination, and civic accountability ecosystem built around Pune urban corridors and the Pune Metro network (**Build with Gemini — Pune Metro Edition · Problem Statement: SafeRoute — Safer Journeys, Stronger Communities**).
+Nirbhaya is a privacy-conscious multimodal safety coordination, informed urban mobility, consent-scoped trusted-circle continuity, and civic accountability platform. Built for **PromptWars x HackAegis** (`https://hack2skill.com/event/promptwars-x-hackaegis-promptarena-pune`) as a Gemini-powered universal bridge converting messy real-world inputs (voice audio, photos, screenshots, multilingual text, opt-in GPS, weather/corridor context) into structured, deterministically verified, life-saving actions, while preserving transparent attribution to its Pune Metro prior-work baseline.
 
 **Repository:** <https://github.com/sukrut07/nirbhaya>
 
-**Live Public Deployment:** `null` (verified locally on localhost & Firebase Emulators; Vercel / Cloud Run / Firebase deployment targets configured and awaiting authorized origin)  
+**Live Public Deployment:** <https://nirbhaya-ebon.vercel.app/> *(unified multi-service `vercel.json` routing React 19 Vite SPA + Express API; live Gemini inference on cloud hosts requires `GEMINI_API_KEY` + `PROTOTYPE_GEMINI_MODEL`)*  
 **Interactive Local Sandboxes:** `http://localhost:5173/demo` (React SPA) · `http://localhost:8080/prototype` (Standalone container) · `http://localhost:5173/evaluation` (Evaluation dashboard)
 
 ---
@@ -68,7 +68,7 @@ All core architectural, compliance, AI, feature-traceability, and verification f
 
 | Category | Primary Document | Purpose |
 | --- | --- | --- |
-| **Competition Alignment** | [JUDGING_ALIGNMENT.md](JUDGING_ALIGNMENT.md) | Traces competition rubric and SafeRoute requirements to verified code and demos |
+| **Competition Alignment** | [JUDGING_ALIGNMENT.md](JUDGING_ALIGNMENT.md) | Traces PromptWars x HackAegis 6 scoring categories & prior-work attribution to verified code |
 | **Feature Register** | [FEATURES_MATRIX.md](FEATURES_MATRIX.md) · [FEATURES.json](FEATURES.json) | Complete status register (24 canonical IDs across verified, sandbox, partial, planned, gated) |
 | **AI & Gemini Context** | [GEMINI.md](GEMINI.md) · [MODEL_CARD.md](MODEL_CARD.md) · [DATA_CARD.md](DATA_CARD.md) | Multimodal drafting adapter, prompt guardrails, fallback rules, and SafetyBench dataset card |
 | **Architecture & APIs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [API_AND_ROUTES.md](API_AND_ROUTES.md) · [openapi.json](openapi.json) | Dual-surface system design, 11 Mermaid data-flow diagrams, and full route contracts |
@@ -112,13 +112,14 @@ Urban commuters—especially women, gender-diverse riders, and commuters needing
 
 ## Features
 
-For exact verification status (`verified`, `implemented`, `sandbox`, `partial`, `blocked_configuration`, `approval_required`, `planned`), source paths, and test coverage across all 24 canonical capabilities, see [FEATURES_MATRIX.md](FEATURES_MATRIX.md), [FEATURES.json](FEATURES.json), and [REQUIREMENTS_AUDIT.md](REQUIREMENTS_AUDIT.md).
+For exact verification status (`verified`, `implemented`, `sandbox`, `partial`, `blocked_configuration`, `approval_required`, `planned`), source paths, and test coverage across all 26 canonical capabilities, see [FEATURES_MATRIX.md](FEATURES_MATRIX.md), [FEATURES.json](FEATURES.json), and [REQUIREMENTS_AUDIT.md](REQUIREMENTS_AUDIT.md).
 
-### 1. Civic Accountability & Nirbhaya Sentinel (`/demo`, `/prototype`)
-- **Homepage Field-Note Handoff (`SentinelPreview`):** Preview 3 fictional Pune corridor observations (*Broken streetlight*, *Blocked footpath*, *Access barrier*) and carry any note directly into the editable Sentinel intake form.
-- **Multilingual & Multimodal Intake (`en` / `mr` / `hi`):** Enter unstructured descriptions in English, Marathi, or Hindi, attach optional JPEG/PNG/WebP photos (`<= 2 MB`), and record up to 30-second local browser voice notes (`VoiceNote`) kept strictly in-tab for playback.
-- **Optional Gemini Drafting with Manual Fallback:** Server-side `createGeminiProvider` ([src/prototype/gemini.ts](src/prototype/gemini.ts)) strips EXIF/GPS metadata via `sharp` (`<= 1280px` JPEG) and validates structured JSON (`category`, `summary`, `observation`, `unknowns`) at `temperature: 0.1`, falling back seamlessly to manual submission when Gemini is unconfigured or unavailable.
-- **Closed-Loop Five-Role Verification & JSON Export:** Reports cannot self-close; they progress through `resident` → `reviewer` → `neighbour` → `officer` → independent `reviewer` verification or reopening, with configurable simulated expiry (`1h` / `2h`), private commuter-only practice notes, and downloadable JSON observation packets (`nirbhaya-observation-*.json`).
+### 1. Nirbhaya Sentinel Multimodal Pipeline (`/demo`, `/prototype`)
+- **End-to-End 5-Stage Intent-to-Action Workflow:** Guides users visually through `1. Input → 2. Understanding → 3. Structured Incident → 4. Deterministic Verification → 5. Verified Action`, with 4 synthetic acceptance scenarios (**A: Late-night following voice note**, **B: Dark street photo**, **C: Harassing DM screenshot**, **D: Corridor blockage note**).
+- **Multimodal & Multilingual Intake (`en` / `mr` / `hi` / mixed):** Accept text, audio-only voice recordings (`VoiceNote.tsx`, MediaRecorder up to 4 MB / 60s), JPEG/PNG/WebP photos/screenshots (`<= 2 MB`), opt-in GPS (`LocationContext`), and bounded non-PII weather/facility hints (`sentinel-context.ts`).
+- **Gemini Multimodal Analyzer & Manual Fallback (`src/prototype/sentinel-gemini.ts`, `sentinel-service.ts`):** Strips EXIF/GPS via lazy `sharp`, validates magic bytes (`sentinel-media.ts`), enforces structured JSON output (`sentinelGeminiOutputSchema`), deduplicates identical concurrent requests, retries transient 429/5xx once, and seamlessly degrades to deterministic manual structuring (`/api/prototype/sentinel/manual`) whenever `GEMINI_API_KEY` is absent.
+- **Deterministic Verification & Epistemic Separation (`src/prototype/sentinel-verification.ts`):** Never treats Gemini claims as corroborated fact; separates *Reported claims*, *Extracted observations*, *Validated metadata*, and *Uncertain / Unverified* fields while computing GPS freshness (`fresh`, `stale`, `coarse`, `missing`, `consent_withheld`), 15-minute duplicate detection, and corridor corroboration.
+- **Allowlisted Action Engine (`src/prototype/sentinel-policy.ts`, `SentinelIncidentView.tsx`):** Enforces explicit permission prerequisites and idempotent `requestId` execution across `open_emergency_dialer_112` (Escape-dismissible Radix confirmation dialog), `prepare_trusted_contact_message`, `share_location_authorized_contacts`, `locate_nearby_assistance_facilities`, `generate_private_incident_record` (saved to workspace `privateNote`), `submit_civic_observation` (persisted into 5-role review queue), and `download_emergency_packet` (JSON export).
 
 ### 2. Route Intelligence, Maps & 3D Exploration (`/dashboard/explore`, `/demo`)
 - **Preference-Aware Route Context:** Filter verified corridor observations by **Lighting** or **Step-free access**; missing, uncorroborated, or expired segments explicitly surface `Unknown` rather than assuming `"Safe"`.
@@ -146,9 +147,9 @@ Nirbhaya cleanly separates **verified interactive workflows**, **local Firebase 
 
 | Domain | Capabilities & Honest Status | Primary Code Surface |
 | --- | --- | --- |
-| **Standalone Civic Accountability Sandbox** | **Verified (Jest + Playwright + Axe)**: Multimodal report drafting (optional Gemini + manual mode) in EN/MR/HI, 5-role independent closure workflow, observation expiry, route preference filtering, explicit unknowns, private synthetic note. | [src/prototype/](src/prototype/), [frontend/dashboard/](frontend/dashboard/), [SandboxReact](frontend/web/src/pages/extra/sandbox/DemoSandboxPage.tsx) |
+| **Standalone & React Sentinel Sandbox** | **Verified (Jest + Playwright + Axe)**: Multimodal intake (text, voice audio `VoiceNote`, EXIF-stripped image, opt-in GPS) in EN/MR/HI, deterministic verification, epistemic separation, allowlisted policy execution, 5-role civic closure, route preference filtering, private note. | [src/prototype/](src/prototype/), [frontend/dashboard/](frontend/dashboard/), [SentinelIntakePanel](frontend/web/src/pages/extra/sandbox/SentinelIntakePanel.tsx), [DemoSandboxPage](frontend/web/src/pages/extra/sandbox/DemoSandboxPage.tsx) |
 | **Full Product React 19 SPA** | **Verified Locally (Browser E2E)**: Public landing (`/`), interactive Three.js 3D hero scene, CSS 3D tilt cards, Auth/Onboarding, Consumer Dashboard (`/dashboard/*`), Community/Pods/Events/Trust/Vouching, Explore Map (Leaflet + Google Maps SDK + 3D Orbit), Institutional Console (`/institution/*`), Dark Mode, EN/MR/HI localization. | [frontend/web/src/](frontend/web/src/) |
-| **Multimodal Gemini Civic Drafting** | **Blocked Configuration / Mock-Verified**: Server-side `createGeminiProvider` sends stripped JPEG (`sharp`, 1280px max) + locale + description for strict JSON output (`category`, `summary`, `observation`, `unknowns`). Runs live only when `GEMINI_API_KEY` + `PROTOTYPE_GEMINI_MODEL` are configured. | [src/prototype/gemini.ts](src/prototype/gemini.ts), [scripts/safetybench.mjs](scripts/safetybench.mjs) |
+| **Multimodal Gemini Analyzer & Drafter** | **Blocked Configuration / Mock-Verified**: Server-side `sentinel-gemini.ts` and `gemini.ts` validate audio magic bytes, strip EXIF/GPS via lazy `sharp` (`1280px` JPEG), deduplicate identical requests, retry transient failures, and enforce strict Zod JSON schemas, seamlessly degrading to deterministic manual processing when `GEMINI_API_KEY` + `PROTOTYPE_GEMINI_MODEL` are absent. | [src/prototype/sentinel-gemini.ts](src/prototype/sentinel-gemini.ts), [src/prototype/gemini.ts](src/prototype/gemini.ts), [scripts/safetybench.mjs](scripts/safetybench.mjs) |
 | **Trusted Circles, Yellow Ping & Red SOS** | **Sandbox & Emulator Backend Implemented**: Consent-gated alert routing (`shareWithFriend`, `shareRedWithParent`), idempotent SOS triggers (`EmergencyService`), missed check-in escalation, expected offline grace window, and client `tel:` / `sms:` handoffs. Live SMS/carrier/police gateways remain unconfigured. | [src/prototype/workspace.ts](src/prototype/workspace.ts), [src/modules/emergency/](src/modules/emergency/) |
 | **Threat & Route Comparison Engine** | **Implemented (Deterministic Weighted Fusion)**: Haversine distance, 3-decimal privacy quantization (~110m), Geohash encoding, point-to-segment polyline proximity, weighted Models A/B/C/Env with 15% cap on historical crime rate and `< 0.3` coverage `UNKNOWN` gating. Route scores are explicitly advisory. | [src/services/routeRisk.service.ts](src/services/routeRisk.service.ts), [src/services/threatFusion.service.ts](src/services/threatFusion.service.ts), [src/utils/geospatial.ts](src/utils/geospatial.ts) |
 | **Data Erasure & Privacy Hardening** | **Implemented & Rule-Tested**: 48-hour queued deletion pipeline (`DataErasureService`), `firestore.rules` (excluding `isModerator()` from safety sessions/contacts), and `storage.rules` owner-only private evidence bucket verified on emulators (`tests/firebase-policy.test.mjs`). | [src/services/dataErasure.service.ts](src/services/dataErasure.service.ts), [firestore.rules](firestore.rules), [storage.rules](storage.rules) |
@@ -207,6 +208,7 @@ Copy [`.env.example`](.env.example) to `.env` for backend overrides (`PORT`, `GE
 ### Verification Commands
 ```sh
 npm run lint
+npx tsc --noEmit -p frontend/web/tsconfig.json --noUnusedLocals
 npm run typecheck
 npm run typecheck:web
 npm run verify:docs
@@ -214,11 +216,12 @@ npm test
 npm run test:integration
 npx playwright install chromium
 npm run test:e2e
+npm run test:e2e:web           # React SPA Sentinel E2E + Axe WCAG AA audit
 npm run test:accessibility
 npm run test:security          # Uses Java 21+ & Firebase Emulators on ports 8180/9299
-npm run test:performance       # Lighthouse local Chromium lab audit
+npm run test:performance       # Lighthouse local Chromium lab audit across /, /demo, /evaluation, /prototype
 npm run eval:ai                # Live Gemini SafetyBench (reports blocked if API key absent)
-npm run test:web               # Full React SPA Playwright verification (requires running npm run dev)
+npm run test:web               # Full React SPA + Firebase Emulator browser suite (requires running npm run dev)
 ```
 
 ---
@@ -227,7 +230,7 @@ npm run test:web               # Full React SPA Playwright verification (require
 
 Nirbhaya supports three independent deployment paths without altering core architecture:
 
-1. **Frontend SPA on Vercel (`frontend/web`):** Deploy `frontend/web/dist` with [frontend/web/vercel.json](frontend/web/vercel.json) and `VITE_API_BASE_URL` + public Firebase config. See [docs/VERCEL_DEPLOYMENT_GUIDE.md](docs/VERCEL_DEPLOYMENT_GUIDE.md).
+1. **Unified Multi-Service Vercel Project (`vercel.json` at root):** Serves React 19 Vite SPA (`/`, `/demo`, `/evaluation`, `/docs`) alongside the Express backend (`/api/*`, `/health`, `/llms.txt`) under `https://nirbhaya-ebon.vercel.app/`. See [docs/VERCEL_DEPLOYMENT_GUIDE.md](docs/VERCEL_DEPLOYMENT_GUIDE.md).
 2. **Standalone Sandbox Container on Cloud Run (`dist/prototype/server.js`):** Build with [Dockerfile](Dockerfile) (`npm run build` + `src/prototype/server.ts`). See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 3. **Full Firebase Cloud Functions Gen 2 (`asia-south1`) + Security Rules:** Configured via [firebase.json](firebase.json), [firestore.rules](firestore.rules), and [storage.rules](storage.rules). See [docs/STAGING_DEPLOYMENT_GUIDE.md](docs/STAGING_DEPLOYMENT_GUIDE.md).
 

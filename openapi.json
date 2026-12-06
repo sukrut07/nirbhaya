@@ -1281,6 +1281,588 @@
         }
       }
     },
+    "/api/prototype/sentinel/incidents": {
+      "get": {
+        "operationId": "listSentinelIncidents",
+        "summary": "List workspace-scoped Sentinel structured incidents",
+        "security": [
+          {
+            "sandbox": []
+          }
+        ],
+        "x-synthetic-roles": [
+          "resident"
+        ],
+        "responses": {
+          "200": {
+            "description": "Sentinel incident list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentinelIncidentList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sandbox cookie missing or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Synthetic role or request origin denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The current state does not permit the transition",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Sandbox unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/prototype/sentinel/analyze": {
+      "post": {
+        "operationId": "analyzeSentinelInput",
+        "summary": "Analyze multimodal text, voice audio, and/or photo inputs into a verified Sentinel incident",
+        "security": [
+          {
+            "sandbox": []
+          }
+        ],
+        "x-synthetic-roles": [
+          "resident"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SentinelAnalyzeRequest"
+              },
+              "example": {
+                "locale": "en",
+                "text": "Someone has been following me from the metro footbridge and the lane lights are out."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Structured Sentinel incident and updated workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentinelIncidentResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sandbox cookie missing or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Synthetic role or request origin denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The current state does not permit the transition",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Media payload exceeds size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Body must be JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Gemini output failed schema validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Sandbox unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/prototype/sentinel/manual": {
+      "post": {
+        "operationId": "submitSentinelManual",
+        "summary": "Create a Sentinel structured incident deterministically without AI inference",
+        "security": [
+          {
+            "sandbox": []
+          }
+        ],
+        "x-synthetic-roles": [
+          "resident"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SentinelAnalyzeRequest"
+              },
+              "example": {
+                "locale": "en",
+                "text": "Broken footpath slab outside Deccan Metro exit gate."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Structured Sentinel incident and updated workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentinelIncidentResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sandbox cookie missing or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Synthetic role or request origin denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The current state does not permit the transition",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Media payload exceeds size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Body must be JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Sandbox unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/prototype/sentinel/incidents/{id}": {
+      "delete": {
+        "summary": "Delete a Sentinel incident from the workspace",
+        "operationId": "deleteSentinelIncident",
+        "security": [
+          {
+            "sandbox": []
+          }
+        ],
+        "x-synthetic-roles": [
+          "resident"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated role-filtered workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workspace"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sandbox cookie missing or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Synthetic role or request origin denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The current state does not permit the transition",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Sandbox unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/prototype/sentinel/incidents/{id}/actions": {
+      "post": {
+        "operationId": "executeSentinelAction",
+        "summary": "Execute an allowlisted deterministic response action with idempotent requestId",
+        "security": [
+          {
+            "sandbox": []
+          }
+        ],
+        "x-synthetic-roles": [
+          "resident"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SentinelActionExecute"
+              },
+              "example": {
+                "actionType": "generate_private_incident_record",
+                "requestId": "79d4cc3a-1b7c-4f25-a2de-b7021c9c8711"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Executed Sentinel action and updated workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentinelIncidentResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sandbox cookie missing or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Synthetic role or request origin denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Incident not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The current state does not permit the transition",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Sandbox unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/prototype/sentinel/smoke": {
+      "get": {
+        "operationId": "smokeSentinelGemini",
+        "summary": "Check live Gemini Sentinel model configuration and smoke status",
+        "responses": {
+          "200": {
+            "description": "Sentinel smoke diagnostic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentinelSmokeResult"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Configured Gemini smoke failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentinelSmokeResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/users/profile": {
       "post": {
         "summary": "Create user profile document",
@@ -2670,6 +3252,773 @@
           },
           "model": {
             "type": "string"
+          }
+        }
+      },
+      "SentinelAnalyzeRequest": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "locale": {
+            "default": "en",
+            "type": "string",
+            "enum": [
+              "en",
+              "mr",
+              "hi"
+            ]
+          },
+          "audio": {
+            "type": "object",
+            "properties": {
+              "mimeType": {
+                "type": "string",
+                "enum": [
+                  "audio/webm",
+                  "audio/mp4",
+                  "audio/ogg",
+                  "audio/wav",
+                  "audio/mpeg"
+                ]
+              },
+              "data": {
+                "type": "string",
+                "minLength": 16,
+                "maxLength": 5592424,
+                "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+              },
+              "durationSeconds": {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 120
+              },
+              "capturedAt": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "mimeType",
+              "data",
+              "durationSeconds"
+            ],
+            "additionalProperties": false
+          },
+          "image": {
+            "type": "object",
+            "properties": {
+              "mimeType": {
+                "type": "string",
+                "enum": [
+                  "image/jpeg",
+                  "image/png",
+                  "image/webp"
+                ]
+              },
+              "data": {
+                "type": "string",
+                "minLength": 16,
+                "maxLength": 2796220,
+                "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+              },
+              "capturedAt": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sourceHint": {
+                "type": "string",
+                "enum": [
+                  "camera_photo",
+                  "uploaded_image",
+                  "message_screenshot"
+                ]
+              }
+            },
+            "required": [
+              "mimeType",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          "locationContext": {
+            "type": "object",
+            "properties": {
+              "consentGranted": {
+                "type": "boolean"
+              },
+              "latitude": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              "accuracyMeters": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 100000
+              },
+              "capturedAt": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "segment": {
+                "type": "string",
+                "enum": [
+                  "station_approach",
+                  "market_lane",
+                  "riverside_link"
+                ]
+              }
+            },
+            "required": [
+              "consentGranted"
+            ],
+            "additionalProperties": false
+          },
+          "contextHints": {
+            "type": "object",
+            "properties": {
+              "weatherSummary": {
+                "type": "string",
+                "maxLength": 240
+              },
+              "communityNote": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "locale"
+        ],
+        "additionalProperties": false
+      },
+      "SentinelActionExecute": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "actionType": {
+            "type": "string",
+            "enum": [
+              "open_emergency_dialer_112",
+              "prepare_trusted_contact_message",
+              "share_location_authorized_contacts",
+              "locate_nearby_assistance_facilities",
+              "generate_private_incident_record",
+              "submit_civic_observation",
+              "download_emergency_packet"
+            ]
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "segment": {
+            "type": "string",
+            "enum": [
+              "station_approach",
+              "market_lane",
+              "riverside_link"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "actionType",
+          "requestId"
+        ],
+        "additionalProperties": false
+      },
+      "SentinelIncident": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "inputModality": {
+            "type": "string",
+            "enum": [
+              "text",
+              "audio",
+              "image",
+              "multimodal"
+            ]
+          },
+          "detectedLanguage": {
+            "type": "string",
+            "enum": [
+              "en",
+              "mr",
+              "hi",
+              "mixed",
+              "unknown"
+            ]
+          },
+          "transcription": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "incidentCategory": {
+            "type": "string",
+            "enum": [
+              "reported_stalking_or_following",
+              "physical_threats",
+              "digital_harassment",
+              "infrastructure_hazards",
+              "mobility_disruption",
+              "emergency_assistance",
+              "accessibility_barriers",
+              "unknown"
+            ]
+          },
+          "userIntent": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reportedClaims": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidenceReferences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "modality": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "audio",
+                    "image",
+                    "location",
+                    "context"
+                  ]
+                },
+                "provenance": {
+                  "type": "string",
+                  "enum": [
+                    "user_text_claim",
+                    "live_audio_recording",
+                    "camera_or_uploaded_image",
+                    "message_screenshot_unverified",
+                    "device_gps_consented",
+                    "public_facility_context",
+                    "corridor_report_record"
+                  ]
+                },
+                "integrityVerified": {
+                  "type": "boolean"
+                },
+                "format": {
+                  "type": "string"
+                },
+                "byteLength": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "sha256Prefix": {
+                  "type": "string"
+                },
+                "exifStripped": {
+                  "type": "boolean"
+                },
+                "timestampAvailable": {
+                  "type": "boolean"
+                },
+                "details": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "modality",
+                "provenance",
+                "integrityVerified",
+                "timestampAvailable",
+                "details"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "unknownInformation": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reportedUrgency": {
+            "type": "string",
+            "enum": [
+              "low",
+              "moderate",
+              "high",
+              "critical",
+              "unknown"
+            ]
+          },
+          "locationContext": {
+            "type": "object",
+            "properties": {
+              "consentGranted": {
+                "type": "boolean"
+              },
+              "segment": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "station_approach",
+                      "market_lane",
+                      "riverside_link"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "gpsStatus": {
+                "type": "string",
+                "enum": [
+                  "fresh",
+                  "stale",
+                  "coarse",
+                  "missing",
+                  "consent_withheld"
+                ]
+              },
+              "accuracyMeters": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "latitudeQuantized": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "longitudeQuantized": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "capturedAt": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "consentGranted",
+              "segment",
+              "gpsStatus",
+              "accuracyMeters",
+              "latitudeQuantized",
+              "longitudeQuantized",
+              "capturedAt"
+            ],
+            "additionalProperties": false
+          },
+          "verificationStatus": {
+            "type": "string",
+            "enum": [
+              "unverified_claim",
+              "media_validated",
+              "partially_corroborated",
+              "independently_corroborated",
+              "insufficient_evidence",
+              "conflicting_or_stale"
+            ]
+          },
+          "verificationChecks": {
+            "type": "object",
+            "properties": {
+              "mediaFormatValid": {
+                "type": "boolean"
+              },
+              "exifMetadataStripped": {
+                "type": "boolean"
+              },
+              "timestampAvailable": {
+                "type": "boolean"
+              },
+              "gpsFreshness": {
+                "type": "string",
+                "enum": [
+                  "fresh",
+                  "stale",
+                  "coarse",
+                  "missing",
+                  "consent_withheld"
+                ]
+              },
+              "duplicateDetected": {
+                "type": "boolean"
+              },
+              "corroboratingReportCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "expiredRelatedReportCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "conflictingSignalsDetected": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "mediaFormatValid",
+              "exifMetadataStripped",
+              "timestampAvailable",
+              "gpsFreshness",
+              "duplicateDetected",
+              "corroboratingReportCount",
+              "expiredRelatedReportCount",
+              "conflictingSignalsDetected"
+            ],
+            "additionalProperties": false
+          },
+          "epistemicSeparation": {
+            "type": "object",
+            "properties": {
+              "userReportedInformation": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "extractedObservations": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "validatedMetadata": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "independentlyCorroboratedInformation": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "unverifiedAllegations": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "unknownInformation": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "userReportedInformation",
+              "extractedObservations",
+              "validatedMetadata",
+              "independentlyCorroboratedInformation",
+              "unverifiedAllegations",
+              "unknownInformation"
+            ],
+            "additionalProperties": false
+          },
+          "proposedActions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "actionType": {
+                  "type": "string",
+                  "enum": [
+                    "open_emergency_dialer_112",
+                    "prepare_trusted_contact_message",
+                    "share_location_authorized_contacts",
+                    "locate_nearby_assistance_facilities",
+                    "generate_private_incident_record",
+                    "submit_civic_observation",
+                    "download_emergency_packet"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "explanation": {
+                  "type": "string"
+                },
+                "permissionRequirement": {
+                  "type": "string"
+                },
+                "permitted": {
+                  "type": "boolean"
+                },
+                "blockedReason": {
+                  "type": "string"
+                },
+                "deliveryMode": {
+                  "type": "string",
+                  "enum": [
+                    "real_device_handoff",
+                    "real_persistent_sandbox",
+                    "simulated_notification"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "proposed",
+                    "blocked_permission",
+                    "executed",
+                    "acknowledged"
+                  ]
+                },
+                "executedAt": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "executionResult": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "actionType",
+                "title",
+                "explanation",
+                "permissionRequirement",
+                "permitted",
+                "deliveryMode",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "aiMetadata": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "type": "string",
+                "enum": [
+                  "gemini",
+                  "manual"
+                ]
+              },
+              "model": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latencyMs": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "promptTokenCount": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "candidatesTokenCount": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "provider",
+              "model",
+              "latencyMs",
+              "promptTokenCount",
+              "candidatesTokenCount"
+            ],
+            "additionalProperties": false
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "executedActionIds": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "inputModality",
+          "detectedLanguage",
+          "transcription",
+          "incidentCategory",
+          "userIntent",
+          "summary",
+          "observations",
+          "reportedClaims",
+          "evidenceReferences",
+          "unknownInformation",
+          "reportedUrgency",
+          "locationContext",
+          "verificationStatus",
+          "verificationChecks",
+          "epistemicSeparation",
+          "proposedActions",
+          "aiMetadata",
+          "disclaimer",
+          "createdAt",
+          "executedActionIds"
+        ],
+        "additionalProperties": false
+      },
+      "SentinelIncidentResult": {
+        "type": "object",
+        "required": [
+          "incident",
+          "workspace"
+        ],
+        "properties": {
+          "incident": {
+            "$ref": "#/components/schemas/SentinelIncident"
+          },
+          "workspace": {
+            "$ref": "#/components/schemas/Workspace"
+          }
+        }
+      },
+      "SentinelIncidentList": {
+        "type": "object",
+        "required": [
+          "incidents"
+        ],
+        "properties": {
+          "incidents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SentinelIncident"
+            }
+          }
+        }
+      },
+      "SentinelSmokeResult": {
+        "type": "object",
+        "required": [
+          "ok",
+          "configured"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "latencyMs": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },

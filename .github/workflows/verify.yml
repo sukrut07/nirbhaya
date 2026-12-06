@@ -29,18 +29,25 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: npm ci
+      - run: npm --prefix frontend/web ci
       - run: npm run lint
+      - run: npx tsc --noEmit -p frontend/web/tsconfig.json --noUnusedLocals
       - run: npm run typecheck
-      - run: npm run build
+      - run: npm run typecheck:web
+      - run: npm run build:all
       - run: npm run evidence -- --record-source
       - run: npm run verify:docs
       - run: npm audit --omit=dev --audit-level=high
+      - run: npm --prefix frontend/web audit --omit=dev --audit-level=high
       - run: npm run test:coverage -- --collectCoverageFrom='src/**/*.ts' --coverageReporters=json-summary --coverageReporters=text-summary --json --outputFile=artifacts/jest.json
       - run: npm run test:security
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - run: npm run test:e2e:web
       - run: npm run test:performance
       - run: npm run evidence
+        if: always()
+      - run: npm run verify:docs
         if: always()
       - uses: actions/upload-artifact@v4
         if: always()

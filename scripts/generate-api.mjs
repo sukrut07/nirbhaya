@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
 import workspace from '../dist/prototype/workspace.js';
 import gemini from '../dist/prototype/gemini.js';
+import sentinelSchemas from '../dist/prototype/sentinel-schemas.js';
 
 const schema = value => z.toJSONSchema(value, { target: 'draft-2020-12' });
 const ref = name => ({ $ref: '#/components/schemas/' + name });
@@ -24,6 +25,12 @@ const schemas = {
   Note: schema(workspace.privateNoteSchema),
   GeminiRequest: schema(gemini.draftRequestSchema),
   GeminiResult: { type: 'object', required: ['draft','model'], properties: { draft: schema(workspace.draftSchema), model: { type: 'string' } } },
+  SentinelAnalyzeRequest: schema(sentinelSchemas.sentinelAnalyzeRequestSchema),
+  SentinelActionExecute: schema(sentinelSchemas.incidentActionExecuteSchema),
+  SentinelIncident: schema(sentinelSchemas.sentinelIncidentSchema),
+  SentinelIncidentResult: { type: 'object', required: ['incident','workspace'], properties: { incident: ref('SentinelIncident'), workspace: ref('Workspace') } },
+  SentinelIncidentList: { type: 'object', required: ['incidents'], properties: { incidents: { type: 'array', items: ref('SentinelIncident') } } },
+  SentinelSmokeResult: { type: 'object', required: ['ok','configured'], properties: { ok: { type: 'boolean' }, configured: { type: 'boolean' }, model: { type: ['string','null'] }, latencyMs: { type: ['number','null'] }, error: { type: ['string','null'] } } },
   TimelineEntry: { type: 'object', required: ['status','at'], properties: { status: { enum: reportStatus }, at: time, note: { type: 'string' } } },
   Report: { type: 'object', required: ['id','category','segment','locale','summary','observation','unknowns','status','expiresAt','timeline','actions','canDelete'],
     properties: {
@@ -102,6 +109,33 @@ const api = {
       requestBody:body('GeminiRequest',{ description:'A cracked footpath slab is uneven near the station entrance.',locale:'en' }),
       responses:{ 200:response('Runtime-validated draft','GeminiResult'),...errors, 413:response('Body exceeds size limit','Error'),
         415:response('Body must be JSON','Error'), 502:response('Provider returned unusable output','Error') },
+    } },
+    [base + '/sentinel/incidents']: { get: {
+      operationId:'listSentinelIncidents', summary:'List workspace-scoped Sentinel structured incidents', security:cookie, 'x-synthetic-roles':['resident'],
+      responses:{ 200:response('Sentinel incident list','SentinelIncidentList'),...errors },
+    } },
+    [base + '/sentinel/analyze']: { post: {
+      operationId:'analyzeSentinelInput', summary:'Analyze multimodal text, voice audio, and/or photo inputs into a verified Sentinel incident', security:cookie, 'x-synthetic-roles':['resident'],
+      requestBody:body('SentinelAnalyzeRequest',{ locale:'en', text:'Someone has been following me from the metro footbridge and the lane lights are out.' }),
+      responses:{ 200:response('Structured Sentinel incident and updated workspace','SentinelIncidentResult'),...errors, 413:response('Media payload exceeds size limit','Error'),
+        415:response('Body must be JSON','Error'), 502:response('Gemini output failed schema validation','Error') },
+    } },
+    [base + '/sentinel/manual']: { post: {
+      operationId:'submitSentinelManual', summary:'Create a Sentinel structured incident deterministically without AI inference', security:cookie, 'x-synthetic-roles':['resident'],
+      requestBody:body('SentinelAnalyzeRequest',{ locale:'en', text:'Broken footpath slab outside Deccan Metro exit gate.' }),
+      responses:{ 200:response('Structured Sentinel incident and updated workspace','SentinelIncidentResult'),...errors, 413:response('Media payload exceeds size limit','Error'),
+        415:response('Body must be JSON','Error') },
+    } },
+    [base + '/sentinel/incidents/{id}']: { delete: mutation('Delete a Sentinel incident from the workspace','deleteSentinelIncident',['resident'],null,{ parameters:id }) },
+    [base + '/sentinel/incidents/{id}/actions']: { post: {
+      operationId:'executeSentinelAction', summary:'Execute an allowlisted deterministic response action with idempotent requestId', security:cookie, 'x-synthetic-roles':['resident'],
+      parameters:id,
+      requestBody:body('SentinelActionExecute',{ actionType:'generate_private_incident_record', requestId:'79d4cc3a-1b7c-4f25-a2de-b7021c9c8711' }),
+      responses:{ 200:response('Executed Sentinel action and updated workspace','SentinelIncidentResult'),...errors, 404:response('Incident not found','Error') },
+    } },
+    [base + '/sentinel/smoke']: { get: {
+      operationId:'smokeSentinelGemini', summary:'Check live Gemini Sentinel model configuration and smoke status',
+      responses:{ 200:response('Sentinel smoke diagnostic','SentinelSmokeResult'), 503:response('Configured Gemini smoke failed','SentinelSmokeResult') },
     } },
   },
   components:{ schemas,securitySchemes:{ sandbox:{ type:'apiKey', in:'cookie', name:'nirbhaya_sandbox' } } },

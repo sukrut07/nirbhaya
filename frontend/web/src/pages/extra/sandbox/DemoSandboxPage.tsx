@@ -4,9 +4,10 @@ import '@/pages/public/landing/landing.css';
 import { ArrowUpRight } from 'lucide-react';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { Badge, Button, Card, Select, StatusNotice, Textarea } from '@/components/ui/Primitives';
+import { DeferredViewport, WidgetLoadingFallback } from '@/components/ui/AsyncBoundaries';
 import { ApiClientError, nirbhayaApi, resolveBackendUrl } from '@/services/api';
 import type { PrototypeWorkspaceState } from '@/types/api';
-import { NearbyWorkspace } from '@/components/nearby/NearbyWorkspace';
+import { NearbyWorkspace } from '@/components/nearby/LazyNearbyWorkspace';
 import { DrawSignature } from './DrawSignature';
 import { SandboxJourney } from './SandboxJourney';
 import { SandboxReportForm } from './SandboxReportForm';
@@ -120,7 +121,11 @@ export function DemoSandboxPage() {
           <p>Unable to open the simulated workspace.</p>
           <Button size="sm" variant="outline" disabled={isFetching} onClick={() => void refetch()}>Retry</Button>
         </StatusNotice>}
-        {inlineWorkspace && !state && isFetching && <p role="status">Opening workspace…</p>}
+        {inlineWorkspace && !state && isFetching && (
+          <div className="min-h-[640px]" aria-busy="true">
+            <WidgetLoadingFallback label="Opening Sentinel workspace…" heightClass="h-[640px]" />
+          </div>
+        )}
         <div role="status" className="text-sm" aria-live="polite">
           {feedback && <StatusNotice tone={feedback.error ? 'emergency' : 'sage'}>{feedback.message}</StatusNotice>}
         </div>
@@ -203,7 +208,9 @@ export function DemoSandboxPage() {
             </div>
           </div>
         )}
-        <NearbyWorkspace sample id="sandbox-nearby" />
+        <DeferredViewport rootMargin="0px" placeholder={<WidgetLoadingFallback label="Nearby map & corridor tools load as you scroll…" heightClass="h-[380px]" />}>
+          <NearbyWorkspace sample id="sandbox-nearby" />
+        </DeferredViewport>
       </div>
     </PublicLayout>
   );
