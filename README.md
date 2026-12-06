@@ -110,6 +110,36 @@ Urban commuters—especially women, gender-diverse riders, and commuters needing
 
 ---
 
+## Features
+
+For exact verification status (`verified`, `implemented`, `sandbox`, `partial`, `blocked_configuration`, `approval_required`, `planned`), source paths, and test coverage across all 24 canonical capabilities, see [FEATURES_MATRIX.md](FEATURES_MATRIX.md), [FEATURES.json](FEATURES.json), and [REQUIREMENTS_AUDIT.md](REQUIREMENTS_AUDIT.md).
+
+### 1. Civic Accountability & Nirbhaya Sentinel (`/demo`, `/prototype`)
+- **Homepage Field-Note Handoff (`SentinelPreview`):** Preview 3 fictional Pune corridor observations (*Broken streetlight*, *Blocked footpath*, *Access barrier*) and carry any note directly into the editable Sentinel intake form.
+- **Multilingual & Multimodal Intake (`en` / `mr` / `hi`):** Enter unstructured descriptions in English, Marathi, or Hindi, attach optional JPEG/PNG/WebP photos (`<= 2 MB`), and record up to 30-second local browser voice notes (`VoiceNote`) kept strictly in-tab for playback.
+- **Optional Gemini Drafting with Manual Fallback:** Server-side `createGeminiProvider` ([src/prototype/gemini.ts](src/prototype/gemini.ts)) strips EXIF/GPS metadata via `sharp` (`<= 1280px` JPEG) and validates structured JSON (`category`, `summary`, `observation`, `unknowns`) at `temperature: 0.1`, falling back seamlessly to manual submission when Gemini is unconfigured or unavailable.
+- **Closed-Loop Five-Role Verification & JSON Export:** Reports cannot self-close; they progress through `resident` → `reviewer` → `neighbour` → `officer` → independent `reviewer` verification or reopening, with configurable simulated expiry (`1h` / `2h`), private commuter-only practice notes, and downloadable JSON observation packets (`nirbhaya-observation-*.json`).
+
+### 2. Route Intelligence, Maps & 3D Exploration (`/dashboard/explore`, `/demo`)
+- **Preference-Aware Route Context:** Filter verified corridor observations by **Lighting** or **Step-free access**; missing, uncorroborated, or expired segments explicitly surface `Unknown` rather than assuming `"Safe"`.
+- **Multi-Engine Spatial Explorer:** Switch across **OpenStreetMap / Leaflet**, **Google Maps JS SDK** (runtime dynamic loader backed by non-secret `/api/system/maps-config`), and an interactive **Three.js 3D Orbit** view (`Hero3DMobilityScene`), with explicit opt-in browser geolocation (`LocationControl`).
+- **Deterministic Threat Fusion Engine (`ThreatFusionEngine`):** Combines nearby hazard sigmoid decay (Model A), district historical baselines capped at 15% fusion weight (Model B), Overpass/seeded amenities (Model C), and night/Open-Meteo weather factors (Model Env), returning `UNKNOWN` (`threatScore: -1`) when `dataCoverage < 0.3`.
+
+### 3. Consent-First Safety Circles & Continuity (`/dashboard/safety-circles`, `/dashboard/emergency`, `SafetyDock`)
+- **Adult Consent Presets & Instant Revocation:** Server-enforced toggles (`Friends First`, `Private Outing`, `Red SOS Escalation`) separate trusted friends from optional parent escalation (`shareRedWithParent`) and enforce immediate `revoke_friend` access removal.
+- **Discreet Yellow Ping, Red SOS & Offline Continuity:** Idempotent deterministic check-in timers (`EmergencyService` and `/api/prototype/journey/action`), 30-minute expected tunnel/battery offline grace windows (`expected_shutdown`), foreground-only browser tracking disclosures (`trackingLimitationNotice`), and a persistent bottom `SafetyDock` with a 3-stop `QuickTour` plus native `tel:112`, `tel:181`, and SMS URI handoffs. *(Automated tests and sandboxes never trigger real 112 dispatch or external SMS delivery.)*
+
+### 4. Community Solidarity, Trust & Institutional Console (`/dashboard/*`, `/institution/*`)
+- **Women-Centric Community & Commute Pods:** Moderated discussion threads, optional anonymous posting (`isAnonymous`), voting, safety walk events, Pune Metro commute pods, and direct messaging (`VoiceChatDisclosure` explicitly disables unimplemented live voice rooms).
+- **Web of Trust & Defense-in-Depth Privacy:** Peer vouching, contribution karma, QR referral sharing, owner-only `private_evidence/{uid}` Cloud Storage rules ([storage.rules](storage.rules)), Phase 12 moderator isolation from `safetySessions`, `locationUpdates`, `emergencyAlerts`, and `trustedContacts` ([firestore.rules](firestore.rules)), 3-decimal (`~110m`) coordinate quantization, and 48-hour queued account deletion (`DataErasureService`).
+- **Tenant-Scoped Institutional Portal (`/institution/*`):** Anonymized ward KPI summaries, `CIVIC-*` case queues, turnaround analytics, and independent closure verification strictly isolated from reporter identities and private notes.
+
+### 5. Public Evaluation, SafetyBench & AI Discoverability (`/evaluation`, `/docs`)
+- **Verification & Diagnostics Portal:** Live `/api/system/status` probes, interactive Recharts distributions, expandable `FEATURES.json` & `EVALUATION.json` ledgers, `R01–R20` audit traceability, and the 24-case multilingual `nirbhaya-safetybench.jsonl` evaluation harness.
+- **Machine-Readable AI & Web Discovery:** Serves `/llms.txt`, `/.well-known/llms.txt`, `/llms-full.txt`, `/robot.md`, `/ROBOT.md`, `/ai.txt`, `/humans.txt`, `/.well-known/security.txt`, `/robots.txt`, `/sitemap.xml`, `/project-manifest.json`, `/openapi.json`, and Schema.org JSON-LD metadata.
+
+---
+
 ## Solution Overview & Implementation Honesty
 
 Nirbhaya cleanly separates **verified interactive workflows**, **local Firebase Emulator / prior-work backend APIs**, **sandbox simulations**, and **approval-gated integrations**:
