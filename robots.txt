@@ -1,0 +1,30 @@
+# Crawler directives for public Nirbhaya documentation and discovery pages.
+# Protected workspaces, dashboards, APIs, and evidence vaults rely on real authentication and authorization.
+User-agent: *
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /institution/
+Disallow: /login
+Disallow: /register
+Disallow: /onboarding
+Disallow: /prototype
+Disallow: /demo
+Disallow: /legacy
+Disallow: /pilot-dashboard.html
+Allow: /
+Allow: /about
+Allow: /features
+Allow: /community/about
+Allow: /institutions
+Allow: /resources
+Allow: /docs
+Allow: /evaluation
+Allow: /roadmap
+Allow: /evidence/
+Allow: /prototype-assets/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /robot.md
+Allow: /evidence-summary.md
+Allow: /project-manifest.json
+Allow: /openapi.json

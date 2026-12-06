@@ -1,0 +1,160 @@
+import { useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowUpRight } from 'lucide-react';
+import { PublicLayout } from '@/layouts/PublicLayout';
+import { Badge, Button, Card, Select, StatusNotice, Textarea } from '@/components/ui/Primitives';
+import { ApiClientError, nirbhayaApi, resolveBackendUrl } from '@/services/api';
+import type { PrototypeWorkspaceState } from '@/types/api';
+import { NearbyWorkspace } from '@/components/nearby/NearbyWorkspace';
+import { DrawSignature } from './DrawSignature';
+import { SandboxJourney } from './SandboxJourney';
+import { SandboxReportForm } from './SandboxReportForm';
+import { SandboxReports, SandboxRoutePreview } from './SandboxReports';
+
+const workspaceQuery = ['prototype-state'];
+
+function PrivateNote({ note, busy, onSave, onDelete }: {
+  note: PrototypeWorkspaceState['privateNote'];
+  busy: boolean;
+  onSave: (text: string) => void;
+  onDelete: () => void;
+}) {
+  return (
+    <Card className="space-y-3">
+      <h2 className="text-lg font-semibold">Private practice note</h2>
+      <p className="text-sm text-[var(--text-muted)]">Use fictional details. Only the simulated commuter can see this note.</p>
+      <form className="space-y-2" onSubmit={(event) => {
+        event.preventDefault();
+        onSave(String(new FormData(event.currentTarget).get('note') ?? '').trim());
+      }}>
+        <Textarea aria-label="Private practice note" name="note" defaultValue={note?.text ?? ''} minLength={5} maxLength={500} required rows={3} />
+        <div className="flex gap-2">
+          <Button type="submit" size="sm" disabled={busy}>Save note</Button>
+          {note && <Button size="sm" variant="outline" disabled={busy} onClick={onDelete}>Delete note</Button>}
+        </div>
+      </form>
+    </Card>
+  );
+}
+
+export function DemoSandboxPage() {
+  const qc = useQueryClient();
+  const lock = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState<{ message: string; error?: boolean } | null>(null);
+  const [resetCount, setResetCount] = useState(0);
+  const statePath = resolveBackendUrl('/api/prototype/state');
+  const inlineWorkspace = statePath !== null && new URL(statePath, window.location.origin).origin === window.location.origin;
+  const standaloneUrl = import.meta.env.VITE_SANDBOX_URL?.trim() || resolveBackendUrl('/prototype');
+  const { data: state, isFetching, isError, refetch } = useQuery({
+    queryKey: workspaceQuery,
+    queryFn: nirbhayaApi.prototypeState,
+    enabled: inlineWorkspace,
+    retry: false,
+  });
+
+  async function mutate(operation: () => Promise<PrototypeWorkspaceState>, message: string) {
+    if (lock.current) return false;
+    lock.current = true;
+    setBusy(true);
+    setFeedback(null);
+    try {
+      await qc.cancelQueries({ queryKey: workspaceQuery });
+      qc.setQueryData(workspaceQuery, await operation());
+      setFeedback({ message });
+      return true;
+    } catch (error) {
+      if (error instanceof ApiClientError && [401, 404, 410].includes(error.status)) await refetch();
+      setFeedback({ message: error instanceof Error ? error.message : 'The sandbox action failed.', error: true });
+      return false;
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+
+  return (
+    <PublicLayout>
+      <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 md:px-8">
+        <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface-elevated)] p-5 sm:p-8">
+          <Badge tone="lavender">Synthetic workspace</Badge>
+          <h1 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight sm:text-5xl">Pune civic sandbox</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
+            Report a route condition and switch between sample accounts to review, confirm, assign, and verify a fix.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            {state && (
+              <>
+                <Select aria-label="Synthetic account" value={state.actor} disabled={busy} className="w-auto max-w-full"
+                  onChange={(event) => {
+                    const actor = event.target.value;
+                    void mutate(() => nirbhayaApi.prototypeActor(actor), 'Synthetic account switched.');
+                  }}>
+                  {Object.entries(state.actors).map(([actor, name]) => <option key={actor} value={actor}>{name}</option>)}
+                </Select>
+                <Button variant="outline" disabled={busy} onClick={async () => {
+                  if (window.confirm('Reset this synthetic workspace and delete its contents?') &&
+                    await mutate(nirbhayaApi.prototypeReset, 'Sandbox workspace reset.')) setResetCount((count) => count + 1);
+                }}>Reset workspace</Button>
+              </>
+            )}
+            {standaloneUrl && <a href={standaloneUrl} className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-[var(--primary)] underline underline-offset-4">
+              Open standalone workspace <ArrowUpRight aria-hidden="true" size={16} />
+            </a>}
+          </div>
+        </section>
+        <NearbyWorkspace sample id="sandbox-nearby" />
+        {!inlineWorkspace && <StatusNotice tone="amber">
+          {standaloneUrl ? 'Open the standalone workspace to run the full simulation.' : 'The hosted sandbox URL has not been configured for this deployment.'}
+        </StatusNotice>}
+        {inlineWorkspace && isError && <StatusNotice tone="amber">
+          <p>Unable to open the simulated workspace.</p>
+          <Button size="sm" variant="outline" disabled={isFetching} onClick={() => void refetch()}>Retry</Button>
+        </StatusNotice>}
+        {inlineWorkspace && !state && isFetching && <p role="status">Opening workspace…</p>}
+        <div role="status" className="text-sm" aria-live="polite">
+          {feedback && <StatusNotice tone={feedback.error ? 'emergency' : 'sage'}>{feedback.message}</StatusNotice>}
+        </div>
+        {inlineWorkspace && state && (
+          <div key={resetCount} className="space-y-6">
+            <SandboxRoutePreview reports={state.reports} />
+            {state.analytics && (
+              <Card>
+                <h2 className="font-semibold">Synthetic ward analytics</h2>
+                <p className="mt-2 text-sm">Observations {state.analytics.observed} · Independently closed {state.analytics.independentlyResolved} · Mean time to assignment {
+                  state.analytics.meanTimeToAssignmentMs === null ? 'Unavailable' : `${Math.round(state.analytics.meanTimeToAssignmentMs / 1000)} s`
+                }</p>
+              </Card>
+            )}
+            <div className="grid items-start gap-5 lg:grid-cols-2">
+              <div className="space-y-5">
+                {state.actor === 'resident' && (
+                  <SandboxReportForm aiAvailable={state.aiAvailable} busy={busy}
+                    onSubmit={(report) => mutate(() => nirbhayaApi.prototypeSubmitReport(report), 'Report submitted for review.')} />
+                )}
+                <SandboxJourney key={state.actor} state={state} busy={busy}
+                  onStart={(consent) => void mutate(() => nirbhayaApi.prototypeStartJourney(consent), 'Simulated sandbox journey started.')}
+                  onAction={(action, message) => mutate(() => nirbhayaApi.prototypeJourneyAction(action, crypto.randomUUID()), message)} />
+              </div>
+              <div className="space-y-5">
+                <SandboxReports reports={state.reports} busy={busy}
+                  onAction={(id, action, note) => void mutate(() => nirbhayaApi.prototypeReportAction(id, { action, note }), 'Report status updated.')}
+                  onDelete={(id) => void mutate(() => nirbhayaApi.prototypeDeleteReport(id), 'Report deleted.')} />
+                {state.actor === 'resident' && (
+                  <>
+                    <Button variant="outline" disabled={busy || !state.reports.some((report) => report.status !== 'expired')}
+                      onClick={() => void mutate(nirbhayaApi.prototypeExpireReports, 'Report expiry simulated.')}>Simulate report expiry</Button>
+                    <PrivateNote note={state.privateNote} key={state.privateNote?.updatedAt ?? 0} busy={busy}
+                      onSave={(note) => void mutate(() => nirbhayaApi.prototypeSavePrivateNote(note), 'Private note saved.')}
+                      onDelete={() => void mutate(nirbhayaApi.prototypeDeletePrivateNote, 'Private note deleted.')} />
+                    <DrawSignature />
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </PublicLayout>
+  );
+}

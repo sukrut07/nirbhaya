@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Nirbhaya · Mobility dashboard</title>
+  <meta name="description" content="Track civic reports, route observations and private journey simulations in Nirbhaya.">
+  <link rel="icon" href="/prototype-assets/emblem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/prototype-assets/prototype.css">
+  <script src="/prototype-assets/workspace.js" defer></script>
+</head>
+<body class="dashboard">
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <a class="wordmark" href="/dashboard"><img src="/prototype-assets/emblem.svg" alt="" width="28" height="28"> Nirbhaya</a>
+        <button class="button quiet menu-toggle" id="menu-toggle" type="button" aria-controls="sidebar-content" aria-expanded="false">Menu</button>
+      </div>
+      <div class="sidebar-content" id="sidebar-content">
+        <nav class="sidebar-nav" aria-label="Dashboard navigation">
+          <a href="#overview" aria-current="location"><svg class="icon" aria-hidden="true"><use href="/prototype-assets/icons.svg#home"></use></svg><span>Overview</span></a>
+          <a href="#workspace"><svg class="icon" aria-hidden="true"><use href="/prototype-assets/icons.svg#flag"></use></svg><span>Reports &amp; cases</span></a>
+          <a href="#observations"><svg class="icon" aria-hidden="true"><use href="/prototype-assets/icons.svg#map"></use></svg><span>Route observations</span></a>
+          <a href="#journey-section"><svg class="icon" aria-hidden="true"><use href="/prototype-assets/icons.svg#route"></use></svg><span>Journey simulation</span></a>
+          <a href="#private-note" id="note-link" hidden><svg class="icon" aria-hidden="true"><use href="/prototype-assets/icons.svg#shield"></use></svg><span>Private note</span></a>
+        </nav>
+        <div class="sidebar-bottom">
+          <a href="/evaluation">Project evaluation <svg class="icon" aria-hidden="true"><use href="/prototype-assets/icons.svg#external"></use></svg></a>
+          <button class="button quiet" id="reset" type="button" disabled>Reset workspace</button>
+        </div>
+      </div>
+    </aside>
+    <div class="app-body">
+      <header class="topbar">
+        <p class="topbar-label"><span class="sandbox-dot" aria-hidden="true"></span>Pune mobility sandbox</p>
+        <div class="workspace-actions">
+          <label for="role">Synthetic account</label>
+          <select id="role" disabled><option>Loading accounts…</option></select>
+          <button class="button primary" id="new-report" type="button" disabled>New report</button>
+        </div>
+      </header>
+      <main id="main" tabindex="-1">
+        <section class="hero" id="overview" aria-labelledby="overview-title">
+          <div class="hero-copy">
+            <h1 id="overview-title">Mobility<br>dashboard</h1>
+            <p>Follow local barriers from community report to independently verified resolution.</p>
+            <a class="hero-link" href="#workspace">View report queue <svg class="icon" aria-hidden="true"><use href="/prototype-assets/icons.svg#arrow"></use></svg></a>
+          </div>
+          <img class="hero-art" src="/prototype-assets/pune-walk.webp" alt="" width="720" height="640" fetchpriority="high">
+        </section>
+        <p id="feedback" class="notice workspace-feedback" role="status">Opening the sandbox…</p>
+        <div class="stat-grid" role="group" aria-label="Report summary">
+          <button class="stat-card" type="button" data-report-filter="all" aria-pressed="true">
+            <span class="stat-label">Visible reports</span><strong id="total-count">—</strong><span class="stat-caption">In your current account</span>
+          </button>
+          <button class="stat-card" type="button" data-report-filter="actionable" aria-pressed="false">
+            <span class="stat-label">Needs your action</span><strong id="action-count">—</strong><span class="stat-caption">Ready for this role</span>
+          </button>
+          <button class="stat-card" type="button" data-report-filter="resolved" aria-pressed="false">
+            <span class="stat-label">Resolved</span><strong id="resolved-count">—</strong><span class="stat-caption">Independently verified</span>
+          </button>
+        </div>
+        <div class="workspace-grid">
+          <section class="panel queue-panel" id="workspace" aria-labelledby="cases-title">
+            <div class="section-heading">
+              <div><h2 id="cases-title" tabindex="-1">Reports &amp; cases</h2><p id="actor-hint">Reports and actions depend on the selected account.</p></div>
+            </div>
+            <div class="case-toolbar">
+              <div><label for="report-search">Search reports</label><input id="report-search" type="search" placeholder="Summary, category or location"></div>
+              <div><label for="report-filter">Report status</label><select id="report-filter">
+                <option value="all">All reports</option><option value="actionable">Needs your action</option>
+                <option value="open">Open</option><option value="resolved">Resolved</option><option value="expired">Expired</option>
+              </select></div>
+            </div>
+            <p id="queue-feedback" class="notice" role="status" hidden></p>
+            <div id="analytics"></div>
+            <p id="report-count" class="list-count muted" role="status" hidden></p>
+            <div id="reports" class="case-list"><p class="empty">Loading your reports…</p></div>
+            <button class="button quiet" id="expire-reports" type="button" hidden>Simulate report expiry</button>
+          </section>
+          <section class="panel observation-panel" id="observations" aria-labelledby="routes-title">
+            <div class="section-heading"><div><h2 id="routes-title">Route observations</h2><p>Verified coverage for three sample Pune segments.</p></div></div>
+            <label for="preference">Show conditions relevant to</label>
+            <select id="preference"><option value="all">All conditions</option><option value="access">Step-free access</option><option value="lighting">Lighting</option></select>
+            <p class="coverage-count" id="route-coverage" aria-live="polite"></p>
+            <div id="routes" class="route-list"></div>
+          </section>
+        </div>
+        <div class="tools-grid">
+    <section id="journey-section" class="panel journey-panel" aria-labelledby="journey-title">
+      <div class="section-heading">
+        <div><h2 id="journey-title">Private journey simulation</h2><p>Test check-ins, consent and alert handling with synthetic contacts.</p></div>
+      </div>
+      <form id="journey-form" hidden>
+        <label class="check"><input id="consent-friend" type="checkbox" checked> Let my trusted friend receive simulated alerts and view the last-known timestamp</label>
+        <label class="check"><input id="consent-parent" type="checkbox"> Let my parent receive simulated Red SOS alerts</label>
+        <button type="submit" class="button primary">Start simulated journey</button>
+      </form>
+      <div id="journey"></div>
+      <p id="journey-feedback" class="notice" role="status" hidden></p>
+    </section>
+    <section class="panel" id="private-note" aria-labelledby="private-note-title" hidden>
+      <h2 id="private-note-title">Private demo note</h2>
+      <p class="muted">Use a fictional note. It stays within this simulated commuter account until you delete it, reset the workspace or the workspace expires.</p>
+      <form id="private-note-form">
+        <label for="note-text">Note text</label>
+        <textarea id="note-text" rows="3" minlength="5" maxlength="500" required></textarea>
+        <div class="actions"><button class="button primary" type="submit">Save private note</button><button class="button quiet" id="delete-note" type="button" hidden>Delete private note</button></div>
+      </form>
+      <p id="note-feedback" class="notice" role="status" hidden></p>
+    </section>
+        </div>
+      </main>
+      <footer class="dashboard-footer"><a href="/evaluation">Evaluation and limitations</a><span>Synthetic data · Pune, India</span></footer>
+    </div>
+  </div>
+  <dialog id="report-panel" aria-labelledby="report-title">
+    <div class="dialog-heading">
+      <div><h2 id="report-title">Create a report</h2><p class="muted" id="draft-help">Gemini can use an image and description to suggest an editable draft.</p></div>
+      <form method="dialog"><button class="button quiet" type="submit">Close</button></form>
+    </div>
+    <p id="report-feedback" class="notice" role="status" hidden></p>
+          <form id="report-form">
+            <div class="form-row">
+              <div><label for="locale">Language</label><select id="locale" name="locale"><option value="en">English</option><option value="mr">मराठी</option><option value="hi">हिन्दी</option></select></div>
+              <div><label for="segment">Location</label><select id="segment" name="segment"><option value="station_approach">Metro station approach</option><option value="market_lane">Market lane</option><option value="riverside_link">Riverside link</option></select></div>
+            </div>
+            <label id="description-label" for="description">Describe the barrier</label>
+            <textarea id="description" rows="4" minlength="5" maxlength="1000" required placeholder="Example: The footpath near the station has a broken slab."></textarea>
+            <label for="image">Optional image</label>
+            <input id="image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="image-guidance">
+            <small id="image-guidance">JPEG, PNG or WebP up to 2 MB. With Gemini enabled, selected images and descriptions are sent to Google for draft generation.</small>
+            <div class="actions"><button type="button" class="button quiet" id="sample">Load sample in selected language</button><button type="button" id="draft" class="button primary" aria-describedby="draft-help">Generate draft</button></div>
+            <p id="image-info" class="muted" aria-live="polite"></p>
+            <img id="sample-preview" class="sample-image" src="/prototype-assets/footpath-sample.png" alt="Synthetic illustration showing a broken footpath slab beside a station approach" width="384" height="240" loading="lazy" hidden>
+            <fieldset id="draft-fields">
+              <legend>Review before submitting</legend>
+              <label>Issue category
+                <select id="category"><option value="unknown">Unknown</option><option value="broken_footpath">Broken footpath</option><option value="broken_streetlight">Broken streetlight</option><option value="access_barrier">Accessibility barrier</option><option value="transit">Transit access</option><option value="other">Other</option></select>
+              </label>
+              <label>Public summary <input id="summary" minlength="5" maxlength="480" placeholder="Defaults to your description"></label>
+              <label>Observed condition <input id="observation" minlength="3" maxlength="240"></label>
+              <label>Missing or uncertain details <input id="unknowns" maxlength="505" placeholder="Separate details with commas"></label>
+              <label>Retain report for<select id="retention"><option value="1">1 simulated hour</option><option value="2">2 simulated hours</option></select></label>
+            </fieldset>
+            <button type="submit" class="button primary">Submit report for review</button>
+          </form>
+
+  </dialog>
+  <dialog id="confirmation" class="confirmation" role="alertdialog" aria-labelledby="confirmation-title" aria-describedby="confirmation-description">
+    <h2 id="confirmation-title"></h2>
+    <p id="confirmation-description"></p>
+    <form method="dialog" class="actions">
+      <button type="submit" class="button quiet" value="cancel" autofocus>Cancel</button>
+      <button type="submit" class="button primary" value="confirm" id="confirmation-action">Confirm</button>
+    </form>
+  </dialog>
+</body>
+</html>

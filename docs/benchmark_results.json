@@ -1,0 +1,63 @@
+{
+  "benchmarkVersion": "1.0.0",
+  "timestamp": "2026-11-30T19:56:04.006Z",
+  "evaluationMethodology": "Spatiotemporal Block Cross-Validation (Held-out Wards & Edge Cases)",
+  "models": [
+    {
+      "modelName": "Rule-Based Baseline",
+      "precision": 0.545,
+      "recall": 0.857,
+      "f1": 0.666,
+      "falseAlarmRate": 0.278,
+      "missedThreatRate": 0.143,
+      "brierScore": 0.184,
+      "ece": 0.094,
+      "p50LatencyMs": 1,
+      "p95LatencyMs": 1,
+      "p99LatencyMs": 1,
+      "totalSamples": 250
+    },
+    {
+      "modelName": "Calibrated Logistic Regression",
+      "precision": 1,
+      "recall": 0.971,
+      "f1": 0.985,
+      "falseAlarmRate": 0,
+      "missedThreatRate": 0.029,
+      "brierScore": 0.045,
+      "ece": 0.004,
+      "p50LatencyMs": 2,
+      "p95LatencyMs": 2,
+      "p99LatencyMs": 2,
+      "totalSamples": 250
+    },
+    {
+      "modelName": "Gemini 1.5 Flash Classifier",
+      "precision": 0.56,
+      "recall": 1,
+      "f1": 0.718,
+      "falseAlarmRate": 0.306,
+      "missedThreatRate": 0,
+      "brierScore": 0.13,
+      "ece": 0.056,
+      "p50LatencyMs": 554,
+      "p95LatencyMs": 817,
+      "p99LatencyMs": 840,
+      "totalSamples": 250
+    },
+    {
+      "modelName": "NIRBHAYA Fusion Engine (Model E)",
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "falseAlarmRate": 0,
+      "missedThreatRate": 0,
+      "brierScore": 0.034,
+      "ece": 0.011,
+      "p50LatencyMs": 4,
+      "p95LatencyMs": 4,
+      "p99LatencyMs": 4,
+      "totalSamples": 250
+    }
+  ]
+}

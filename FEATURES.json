@@ -1,0 +1,660 @@
+{
+  "schemaVersion": 1,
+  "originalFeatureSpecificationAvailable": false,
+  "features": [
+    {
+      "id": "CIVIC-001",
+      "name": "Accessible civic report intake",
+      "module": "Civic",
+      "status": "verified",
+      "priority": "P0",
+      "description": "Submit an editable civic report in an isolated workspace with an optional Gemini draft.",
+      "source": [
+        "src/prototype/workspace.ts",
+        "src/prototype/routes.ts",
+        "frontend/dashboard/workspace.mjs",
+        "frontend/web/src/pages/extra/sandbox/SandboxReportForm.tsx"
+      ],
+      "tests": [
+        "tests/prototype.test.ts",
+        "browser-tests/prototype.spec.ts",
+        "scripts/verify-web-browser.mjs"
+      ],
+      "endpoint": "POST /api/prototype/reports",
+      "frontend": "/prototype, /demo",
+      "verification": "automated",
+      "providers": [],
+      "dataStore": "Optional dedicated Firestore or in-memory sandbox",
+      "mobile": "Responsive web for the sandbox",
+      "evidence": [
+        "EVALUATION.json"
+      ],
+      "security": "Role and workspace scoped",
+      "limitations": "Uses sample Pune segments and synthetic input."
+    },
+    {
+      "id": "CIVIC-002",
+      "name": "Moderation and community verification",
+      "module": "Civic",
+      "status": "verified",
+      "priority": "P0",
+      "description": "A reviewer approves or rejects a report. A separate neighbour account can confirm a reviewed report.",
+      "source": [
+        "src/prototype/workspace.ts",
+        "src/prototype/routes.ts",
+        "frontend/dashboard/reports.mjs",
+        "frontend/web/src/pages/extra/sandbox/SandboxReports.tsx"
+      ],
+      "tests": [
+        "tests/prototype.test.ts",
+        "browser-tests/prototype.spec.ts",
+        "scripts/verify-web-browser.mjs"
+      ],
+      "endpoint": "POST /api/prototype/reports/{id}/action",
+      "frontend": "/prototype, /demo",
+      "verification": "automated",
+      "providers": [],
+      "dataStore": "Optional dedicated Firestore or in-memory sandbox",
+      "mobile": "Responsive web for the sandbox",
+      "evidence": [
+        "EVALUATION.json"
+      ],
+      "security": "Role and workspace scoped",
+      "limitations": "Synthetic actors exercise the review policy."
+    },
+    {
+      "id": "CIVIC-003",
+      "name": "Civic assignment, evidence and independent closure",
+      "module": "Civic",
+      "status": "verified",
+      "priority": "P0",
+      "description": "A ward officer records corrective action and a separate reviewer verifies closure or reopens the issue.",
+      "source": [
+        "src/prototype/workspace.ts",
+        "src/prototype/routes.ts",
+        "frontend/dashboard/reports.mjs",
+        "frontend/web/src/pages/extra/sandbox/SandboxReports.tsx"
+      ],
+      "tests": [
+        "tests/prototype.test.ts",
+        "browser-tests/prototype.spec.ts",
+        "scripts/verify-web-browser.mjs"
+      ],
+      "endpoint": "POST /api/prototype/reports/{id}/action",
+      "frontend": "/prototype, /demo",
+      "verification": "automated",
+      "providers": [],
+      "dataStore": "Optional dedicated Firestore or in-memory sandbox",
+      "mobile": "Responsive web for the sandbox",
+      "evidence": [
+        "EVALUATION.json"
+      ],
+      "security": "Role and workspace scoped",
+      "limitations": "Corrective evidence is a synthetic text record. No municipal integration."
+    },
+    {
+      "id": "CIVIC-004",
+      "name": "Report expiry and deletion",
+      "module": "Civic",
+      "status": "verified",
+      "priority": "P0",
+      "description": "Choose report visibility duration, simulate expiry and delete a report and its history.",
+      "source": [
+        "src/prototype/workspace.ts",
+        "src/prototype/routes.ts",
+        "frontend/dashboard/reports.mjs",
+        "frontend/web/src/pages/extra/sandbox/DemoSandboxPage.tsx"
+      ],
+      "tests": [
+        "tests/prototype.test.ts",
+        "browser-tests/prototype.spec.ts",
+        "scripts/verify-web-browser.mjs"
+      ],
+      "endpoint": "DELETE /api/prototype/reports/{id}",
+      "frontend": "/prototype, /demo",
+      "verification": "automated",
+      "providers": [],
+      "dataStore": "Optional dedicated Firestore or in-memory sandbox",
+      "mobile": "Responsive web for the sandbox",
+      "evidence": [
+        "EVALUATION.json"
+      ],
+      "security": "Role and workspace scoped",
+      "limitations": "Expired reports stop affecting route observations. Storage expiry is documented separately."
+    },
+    {
+      "id": "CIVIC-005",
+      "name": "Route preferences and unknown conditions",
+      "module": "Civic",
+      "status": "verified",
+      "priority": "P0",
+      "description": "Filter verified route observations by lighting or step-free access. Show missing or stale coverage explicitly.",
+      "source": [
+        "src/prototype/workspace.ts",
+        "frontend/dashboard/routes.mjs",
+        "frontend/web/src/pages/extra/sandbox/SandboxReports.tsx"
+      ],
+      "tests": [
+        "browser-tests/prototype.spec.ts",
+        "scripts/verify-web-browser.mjs"
+      ],
+      "endpoint": null,
+      "frontend": "/prototype, /demo",
+      "verification": "automated",
+      "providers": [],
+      "dataStore": "Optional dedicated Firestore or in-memory sandbox",
+      "mobile": "Responsive web for the sandbox",
+      "evidence": [
+        "EVALUATION.json"
+      ],
+      "security": "Role and workspace scoped",
+      "limitations": "Uses three illustrative Pune segments. No live routing or safety guarantee."
+    },
+    {
+      "id": "CIVIC-006",
+      "name": "Synthetic institutional analytics",
+      "module": "Civic",
+      "status": "sandbox",
+      "priority": "P0",
+      "description": "Review ward totals for observations, independent closure and time to assignment.",
+      "source": [
+        "src/prototype/workspace.ts",
+        "frontend/dashboard/workspace.mjs",
+        "frontend/web/src/pages/extra/sandbox/DemoSandboxPage.tsx"
+      ],
+      "tests": [
+        "tests/prototype.test.ts"
+      ],
+      "endpoint": null,
+      "frontend": "/prototype, /demo",
+      "verification": "sandbox",
+      "providers": [],
+      "dataStore": "Optional dedicated Firestore or in-memory sandbox",
+      "mobile": "Responsive web for the sandbox",
+      "evidence": [
+        "EVALUATION.json"
+      ],
+      "security": "Role and workspace scoped",
+      "limitations": "Demo timings and counts have no real-world significance."
+    },
+    {
+      "id": "CIVIC-007",
+      "name": "Production municipal resolution and impact measurement",
+      "module": "Civic",
+      "status": "approval_required",
+      "priority": "P2",
+      "description": "Connect participating agencies and track closure, recurring hazards and confidence in a governed pilot.",
+      "source": [],
+      "tests": [],
+      "endpoint": "",
+      "frontend": null,
+      "verification": "pending",
+      "providers": [],
+      "dataStore": "None required",
+      "mobile": "Depends on client",
+      "evidence": [],
+      "security": "Role and workspace scoped",
+      "limitations": "Requires real institutional participation and consent."
+    },
+    {
+      "id": "AI-001",
+      "name": "Gemini text and image draft",
+      "module": "AI",
+      "status": "blocked_configuration",
+      "priority": "P0",
+      "description": "Send optional normalized image and description to Gemini and validate its structured response.",
+      "source": [
+        "src/prototype/gemini.ts",
+        "src/prototype/routes.ts",
+        "frontend/dashboard/workspace.mjs",
+        "frontend/web/src/pages/extra/sandbox/SandboxReportForm.tsx"
+      ],
+      "tests": [
+        "tests/prototype.test.ts"
+      ],
+      "endpoint": "POST /api/prototype/draft",
+      "frontend": "/prototype, /demo",
+      "verification": "pending",
+      "providers": [
+        "Gemini Developer API"
+      ],
+      "dataStore": "None required",
+      "mobile": "Responsive web for the sandbox",
+      "evidence": [
+        "EVALUATION.json"
+      ],
+      "security": "Public evidence or server-side configuration",
+      "limitations": "HTTP adapter and failover tested against mocks. Live credentials and model availability are required."
+    },
+    {
+      "id": "AI-002",
+      "name": "Marathi, Hindi and English report inputs",
+      "module": "AI",
+      "status": "verified",
+      "priority": "P0",
+      "description": "Provide locally authored sample inputs and support locale-specific descriptions and displays.",
+      "source": [
+        "src/prototype/gemini.ts",
+        "frontend/dashboard/workspace.mjs",
+        "public/prototype/index.html",
+        "frontend/web/src/pages/extra/sandbox/SandboxReportForm.tsx"
+      ],
+      "tests": [
+        "tests/prototype.test.ts",
+        "browser-tests/prototype.spec.ts"
+      ],
+      "endpoint": null,
+      "frontend": "/prototype, /demo",
+      "verification": "automated",
+      "providers": [],
+      "dataStore": "None required",
+      "mobile": "Responsive web for the sandbox",
+      "evidence": [
+        "EVALUATION.json"
+      ],
+      "security": "Public evidence or server-side configuration",
+      "limitations": "Browser test uses Marathi. Live translation adequacy and full UI localization are pending."
+    },
+    {
+      "id": "AI-003",
+      "name": "Legacy text translation and moderation",
+      "module": "AI",
+      "status": "partial",
+      "priority": "P2",
+      "description": "Offer the prior-work API for text translation and moderation with dictionary and keyword fallbacks.",
+      "source": [
+        "src/services/ai.service.ts",
+        "src/modules/ai/ai.routes.ts"
+      ],
+      "tests": [],
+      "endpoint": "POST /api/v1/ai/translate",
+      "frontend": null,
+      "verification": "pending",
+      "providers": [
+        "Gemini Developer API"
+      ],
+      "dataStore": "None required",
+      "mobile": "Depends on client",
+      "evidence": [],
+      "security": "Public evidence or server-side configuration",
+      "limitations": "Legacy only. Live provider output and a human moderation study have not been verified."
+    },
+    {
+      "id": "AI-004",
+      "name": "ElevenLabs voice assistance",
+      "module": "AI",
+      "status": "planned",
+      "priority": "P2",
+      "description": "Add a properly configured, evaluated, opt-in voice pipeline.",
+      "source": [
+        "src/services/ai.service.ts"
+      ],
+      "tests": [],
+      "endpoint": "POST /api/v1/ai/transcribe",
+      "frontend": null,
+      "verification": "pending",
+      "providers": [
+        "ElevenLabs"
+      ],
+      "dataStore": "None required",
+      "mobile": "Depends on client",
+      "evidence": [],
+      "security": "Public evidence or server-side configuration",
+      "limitations": "The existing endpoint only returns a scripted transcript, labelled simulated."
+    },
+    {
+      "id": "AI-005",
+      "name": "SafetyBench fixtures and evaluation",
+      "module": "Evaluation",
+      "status": "implemented",
+      "priority": "P0",
+      "description": "Run a versioned set of labelled civic cases and generate a measurable provider report.",
+      "source": [
+        "scripts/safetybench.mjs",
+        "evaluation/datasets/nirbhaya-safetybench.jsonl"
+      ],
+      "tests": [],
+      "endpoint": null,
+      "frontend": "/evaluation",
+      "verification": "pending",
+      "providers": [],
+      "dataStore": "None required",
+      "mobile": "Depends on client",
+      "evidence": [],
+      "security": "Public evidence or server-side configuration",
+      "limitations": "Live model run requires credentials. Fixtures are authored and await multilingual human review."
+    },
+    {
+      "id": "GUARD-001",
+      "name": "Trusted-contact alert consent and acknowledgement",
+      "module": "Journey",
+      "status": "sandbox",
+      "priority": "P1",
+      "description": "Simulate Yellow Ping, Red SOS, recipient acknowledgement, revocation and parent opt-in.",
+      "source": [
+        "src/prototype/workspace.ts",
+        "src/prototype/routes.ts",
+        "frontend/dashboard/journey.mjs",
+        "frontend/web/src/pages/extra/sandbox/SandboxJourney.tsx"
+      ],
+      "tests": [
+        "tests/prototype.test.ts",
+        "browser-tests/prototype.spec.ts",
+        "scripts/verify-web-browser.mjs"
+      ],
+      "endpoint": "POST /api/prototype/journey/action",
+      "frontend": "/prototype, /demo",
+      "verification": "sandbox",
+      "providers": [],
+      "dataStore": "Optional dedicated Firestore or in-memory sandbox",
+      "mobile": "Responsive web for the sandbox",
+      "evidence": [
+        "EVALUATION.json"
+      ],
+      "security": "Role and workspace scoped",
+      "limitations": "No real contact information or outbound delivery."
+    },
+    {
+      "id": "GUARD-002",
+      "name": "Journey continuity and offline simulation",
+      "module": "Journey",
+      "status": "sandbox",
+      "priority": "P1",
+      "description": "Demonstrate heartbeat, expected offline time, missed check-in, reconnect and session expiry.",
+      "source": [
+        "src/prototype/workspace.ts",
+        "src/prototype/routes.ts",
+        "frontend/dashboard/journey.mjs",
+        "frontend/web/src/pages/extra/sandbox/SandboxJourney.tsx"
+      ],
+      "tests": [
+        "tests/prototype.test.ts"
+      ],
+      "endpoint": "POST /api/prototype/journey/action",
+      "frontend": "/prototype, /demo",
+      "verification": "sandbox",
+      "providers": [],
+      "dataStore": "Optional dedicated Firestore or in-memory sandbox",
+      "mobile": "Responsive web for the sandbox",
+      "evidence": [
+        "EVALUATION.json"
+      ],
+      "security": "Role and workspace scoped",
+      "limitations": "Uses a simulated clock; browser background execution and automatic device monitoring are outside this path."
+    },
+    {
+      "id": "GUARD-003",
+      "name": "Police, carrier and Aadhaar access",
+      "module": "Journey",
+      "status": "approval_required",
+      "priority": "P2",
+      "description": "Connect verified emergency or identity services only under approved integrations.",
+      "source": [],
+      "tests": [],
+      "endpoint": "",
+      "frontend": null,
+      "verification": "pending",
+      "providers": [],
+      "dataStore": "None required",
+      "mobile": "Depends on client",
+      "evidence": [],
+      "security": "Role and workspace scoped",
+      "limitations": "The prototype does not contact authorities, carriers or identity services."
+    },
+    {
+      "id": "PRIV-001",
+      "name": "Private synthetic note and workspace reset",
+      "module": "Privacy",
+      "status": "verified",
+      "priority": "P1",
+      "description": "Store a fictional note visible only to the simulated commuter. Delete it or clear the workspace.",
+      "source": [
+        "src/prototype/workspace.ts",
+        "src/prototype/routes.ts",
+        "frontend/dashboard/workspace.mjs",
+        "frontend/web/src/pages/extra/sandbox/DemoSandboxPage.tsx"
+      ],
+      "tests": [
+        "tests/prototype.test.ts",
+        "browser-tests/prototype.spec.ts",
+        "scripts/verify-web-browser.mjs"
+      ],
+      "endpoint": "POST /api/prototype/private-note",
+      "frontend": "/prototype, /demo",
+      "verification": "automated",
+      "providers": [],
+      "dataStore": "Optional dedicated Firestore or in-memory sandbox",
+      "mobile": "Responsive web for the sandbox",
+      "evidence": [
+        "EVALUATION.json"
+      ],
+      "security": "Role and workspace scoped",
+      "limitations": "Sandbox role switching is intentional. This is not a secure real-world vault."
+    },
+    {
+      "id": "PRIV-002",
+      "name": "Firebase direct-client policy hardening",
+      "module": "Privacy",
+      "status": "implemented",
+      "priority": "P0",
+      "description": "Restrict raw profiles, civic reports, cases, workspace collections, private evidence and sensitive client writes.",
+      "source": [
+        "firestore.rules",
+        "storage.rules",
+        "src/modules/reports/reports.service.ts"
+      ],
+      "tests": [
+        "tests/firebase-policy.test.mjs"
+      ],
+      "endpoint": null,
+      "frontend": null,
+      "verification": "pending",
+      "providers": [],
+      "dataStore": "Optional dedicated Firestore or in-memory sandbox",
+      "mobile": "Depends on client",
+      "evidence": [
+        "EVALUATION.json"
+      ],
+      "security": "Role and workspace scoped",
+      "limitations": "Legacy API and production IAM remain separate verification surfaces."
+    },
+    {
+      "id": "PRIV-003",
+      "name": "Production user authentication and provider verification",
+      "module": "Privacy",
+      "status": "partial",
+      "priority": "P2",
+      "description": "Prior-work API supports Firebase ID token verification and optional App Check.",
+      "source": [
+        "src/middleware/auth.middleware.ts",
+        "src/config/firebase.ts",
+        "frontend/web/src/pages/public/AuthPages.tsx",
+        "frontend/web/src/stores/authStore.tsx"
+      ],
+      "tests": [
+        "tests/auth.test.ts",
+        "scripts/verify-web-browser.mjs"
+      ],
+      "endpoint": null,
+      "frontend": "/login, /register",
+      "verification": "pending",
+      "providers": [
+        "Firebase Auth"
+      ],
+      "dataStore": "Optional dedicated Firestore or in-memory sandbox",
+      "mobile": "Depends on client",
+      "evidence": [
+        "EVALUATION.json"
+      ],
+      "security": "Role and workspace scoped",
+      "limitations": "Sandbox identities are synthetic. Email and Google flows were exercised locally with Firebase emulators. Live Google configuration and identity verification are pending."
+    },
+    {
+      "id": "COMM-001",
+      "name": "Community posts, comments, votes and meetups",
+      "module": "Community",
+      "status": "partial",
+      "priority": "P2",
+      "description": "Prior-work API implements basic community actions.",
+      "source": [
+        "src/modules/community/community.routes.ts",
+        "src/modules/community/community.service.ts",
+        "frontend/web/src/pages/dashboard/CommunityModulesPages.tsx"
+      ],
+      "tests": [
+        "scripts/verify-web-browser.mjs"
+      ],
+      "endpoint": null,
+      "frontend": "/dashboard/community, /dashboard/events",
+      "verification": "pending",
+      "providers": [],
+      "dataStore": "None required",
+      "mobile": "Depends on client",
+      "evidence": [],
+      "security": "Public evidence or server-side configuration",
+      "limitations": "Public community creation, posts, and event scheduling were exercised locally. Abuse controls and referral workflows need independent verification."
+    },
+    {
+      "id": "COMM-002",
+      "name": "Direct messages and calling",
+      "module": "Community",
+      "status": "partial",
+      "priority": "P2",
+      "description": "Prior-work API supports authorized conversations and message actions.",
+      "source": [
+        "src/modules/messaging/messaging.routes.ts",
+        "src/modules/messaging/messaging.service.ts",
+        "frontend/web/src/components/community/VoiceChatDisclosure.tsx"
+      ],
+      "tests": [
+        "scripts/verify-web-browser.mjs"
+      ],
+      "endpoint": null,
+      "frontend": "/dashboard/messages",
+      "verification": "pending",
+      "providers": [],
+      "dataStore": "None required",
+      "mobile": "Depends on client",
+      "evidence": [],
+      "security": "Public evidence or server-side configuration",
+      "limitations": "The voice room is simulated. Live calls and the accepted-contact product flow are pending."
+    },
+    {
+      "id": "WEB-001",
+      "name": "Responsive reporting and evidence pages",
+      "module": "Evaluation",
+      "status": "verified",
+      "priority": "P0",
+      "description": "Browser tests inspect role-based interactions, keyboard access and seven screen widths.",
+      "source": [
+        "public/prototype/index.html",
+        "public/prototype/evaluation.html",
+        "public/prototype/prototype.css",
+        "frontend/web/src/pages/extra/sandbox/DemoSandboxPage.tsx",
+        "frontend/web/src/pages/public/landing/LandingHero.tsx"
+      ],
+      "tests": [
+        "browser-tests/prototype.spec.ts",
+        "scripts/verify-web-browser.mjs"
+      ],
+      "endpoint": null,
+      "frontend": "/prototype, /demo, /evaluation",
+      "verification": "automated",
+      "providers": [],
+      "dataStore": "None required",
+      "mobile": "Responsive web for the sandbox",
+      "evidence": [
+        "EVALUATION.json"
+      ],
+      "security": "Public evidence or server-side configuration",
+      "limitations": "Measurements cover local Chromium. Native and assistive-technology device testing remain pending."
+    },
+    {
+      "id": "WEB-002",
+      "name": "Prior-work PWA shell and route maps",
+      "module": "Frontend",
+      "status": "partial",
+      "priority": "P2",
+      "description": "Legacy application includes a PWA manifest and explicit shell caching allowlist.",
+      "source": [
+        "public/manifest.json",
+        "public/sw.js",
+        "public/app.js"
+      ],
+      "tests": [],
+      "endpoint": null,
+      "frontend": null,
+      "verification": "pending",
+      "providers": [],
+      "dataStore": "None required",
+      "mobile": "Depends on client",
+      "evidence": [],
+      "security": "Public evidence or server-side configuration",
+      "limitations": "The isolated sandbox ships a lightweight list instead of a map. No offline report queue or installed-device validation."
+    },
+    {
+      "id": "EVAL-001",
+      "name": "Public evaluation and discoverability",
+      "module": "Evaluation",
+      "status": "verified",
+      "priority": "P0",
+      "description": "Display feature status, test evidence, public API, documentation and deployment-origin crawler files.",
+      "source": [
+        "src/prototype/routes.ts",
+        "public/prototype/evaluation.html",
+        "public/prototype/evaluation.js",
+        "frontend/web/discoverability.ts",
+        "llms.txt",
+        "llms-full.txt",
+        "ROBOT.md",
+        "frontend/web/public/evidence-summary.md"
+      ],
+      "tests": [
+        "tests/prototype.test.ts",
+        "browser-tests/prototype.spec.ts",
+        "scripts/verify-web-browser.mjs"
+      ],
+      "endpoint": null,
+      "frontend": "/evaluation",
+      "verification": "automated",
+      "providers": [],
+      "dataStore": "None required",
+      "mobile": "Responsive web for the sandbox",
+      "evidence": [
+        "EVALUATION.json"
+      ],
+      "security": "Public evidence or server-side configuration",
+      "limitations": "Crawler links need the deployed canonical HTTPS origin."
+    },
+    {
+      "id": "OPS-001",
+      "name": "Cloud Run release package",
+      "module": "Deployment",
+      "status": "blocked_configuration",
+      "priority": "P0",
+      "description": "Build an isolated container with liveness and readiness endpoints.",
+      "source": [
+        "Dockerfile",
+        "src/prototype/server.ts",
+        "src/prototype/routes.ts"
+      ],
+      "tests": [
+        "tests/prototype.test.ts"
+      ],
+      "endpoint": "GET /api/ready",
+      "frontend": null,
+      "verification": "pending",
+      "providers": [
+        "Google Cloud Run",
+        "Firestore"
+      ],
+      "dataStore": "None required",
+      "mobile": "Depends on client",
+      "evidence": [
+        "EVALUATION.json"
+      ],
+      "security": "Public evidence or server-side configuration",
+      "limitations": "No deployed Cloud Run service or live datastore verification yet."
+    }
+  ]
+}

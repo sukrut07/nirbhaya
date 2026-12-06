@@ -1,0 +1,11 @@
+{
+  "status": "blocked",
+  "reason": "Set GEMINI_API_KEY and PROTOTYPE_GEMINI_MODEL to run the live benchmark.",
+  "dataset": "SafetyBench civic draft v1",
+  "datasetSha256": "73ae40bd0ee33965009ef0928893bcca70aca090fa6f976f10498354ea9f2d5c",
+  "promptVersion": "civic-draft-v1",
+  "baseCommit": "db46d08a2f5362b0df57508f5d09153ddfedf738",
+  "timestamp": "2026-12-02T18:28:44.002Z",
+  "availableCases": 24,
+  "sampleCount": 0
+}

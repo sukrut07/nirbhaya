@@ -1,0 +1,57 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // 1. Profile images
+    match /profile_images/{userId}/{fileName} {
+      allow read: if isAuthenticated();
+      allow write: if isOwner(userId)
+                   && request.resource.size < 5 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+      allow delete: if isOwner(userId);
+    }
+
+    // 2. Community media (posts & comments)
+    match /community_media/{userId}/{fileName} {
+      allow read: if isAuthenticated();
+      allow write: if isOwner(userId)
+                   && request.resource.size < 10 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*|video/.*');
+      allow delete: if isOwner(userId);
+    }
+
+    // 3. Infrastructure reports media (photos & voice notes)
+    match /report_media/{userId}/{fileName} {
+      allow read: if isAuthenticated();
+      allow write: if isOwner(userId)
+                   && request.resource.size < 15 * 1024 * 1024
+                   && (request.resource.contentType.matches('image/.*') || request.resource.contentType.matches('audio/.*'));
+      allow delete: if isOwner(userId);
+    }
+
+    // 4. Private Evidence Vault (CRITICAL: Strictly isolated per user)
+    // Read and delete do not check request.resource.size as request.resource is null on those actions
+    match /private_evidence/{userId}/{fileName} {
+      allow read, delete: if isOwner(userId);
+      allow write: if isOwner(userId)
+                   && request.resource.size < 50 * 1024 * 1024;
+    }
+
+    // 5. Civic resolution evidence
+    match /civic_evidence/{fileName} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated()
+                   && request.auth.token.roles.hasAny(['civic_agent', 'admin'])
+                   && request.resource.size < 20 * 1024 * 1024;
+      allow delete: if isAuthenticated() && request.auth.token.roles.hasAny(['admin']);
+    }
+  }
+}

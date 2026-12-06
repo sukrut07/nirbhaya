@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "name": "Nirbhaya",
+  "project_name": "Nirbhaya",
+  "project_version": "1.0.0",
+  "tagline": "Freedom in Every Step. · Women Backing Women.",
+  "version": "1.0.0",
+  "description": "Privacy-conscious women's solidarity, informed urban mobility, consent-scoped safety coordination, and closed-loop civic accountability platform for Pune Metro corridors.",
+  "problemStatement": "SafeRoute — Safer Journeys, Stronger Communities",
+  "problem_statement": "SafeRoute — Safer Journeys, Stronger Communities",
+  "competition": "Build with Gemini — Pune Metro Edition",
+  "track": "Urban Mobility",
+  "submission_track": "Urban Mobility / SafeRoute",
+  "audience": [
+    "Pune Metro riders",
+    "Women and gender-diverse commuters",
+    "Riders who need step-free access",
+    "Students, working women, campuses, employers and civic reviewers"
+  ],
+  "target_audience": [
+    "Pune Metro commuters",
+    "College students and working women",
+    "Commuters requiring step-free transit access",
+    "Universities, workplaces, transit operators and municipal ward teams"
+  ],
+  "modules": [
+    "Civic reports",
+    "Route observations",
+    "Private journey sandbox",
+    "Trusted safety circles",
+    "Community forums, pods and events",
+    "Web of trust and vouching",
+    "Threat fusion intelligence",
+    "Institutional ward dashboard",
+    "Evaluation centre"
+  ],
+  "product_modules": [
+    "Civic reports and five-role independent closure",
+    "Preference-aware route comparisons and unknown gating",
+    "Consent-scoped safety sessions, Yellow Ping and Red SOS",
+    "Community forums, commute pods, walk events and direct messages",
+    "Peer vouching and karma referrals",
+    "Owner-isolated private incident vault and 48-hour data erasure",
+    "Institutional ward analytics dashboard",
+    "Public evaluation portal and SafetyBench"
+  ],
+  "stack": [
+    "TypeScript",
+    "React 19",
+    "Vite 6",
+    "Tailwind CSS v4",
+    "Three.js",
+    "Recharts",
+    "Leaflet / OpenStreetMap + Google Maps JS SDK loader",
+    "Express 4",
+    "Cloud Firestore & Storage Rules",
+    "Gemini Developer API (optional)",
+    "Playwright + Jest + Firebase Emulators"
+  ],
+  "technology_stack": {
+    "frontend_product": ["React 19.1", "TypeScript 5.8", "Vite 6.3", "Tailwind CSS v4", "Three.js 0.187", "Recharts 3.1", "Leaflet 1.9 / React Leaflet 5", "Google Maps JS SDK dynamic loader", "Motion", "GSAP", "TanStack Query"],
+    "frontend_prototype": ["HTML5", "CSS3", "esbuild bundled ES modules (frontend/dashboard/)"],
+    "backend": ["Node.js >=22.19", "Express 4.21", "TypeScript 5.7", "Helmet 8", "Zod 4.6", "sharp 0.35"],
+    "database_and_auth": ["Firebase Admin 14.5", "Cloud Firestore (27 collections)", "Cloud Storage", "MemoryWorkspaceStore / FirestoreWorkspaceStore"],
+    "ai_and_geospatial": ["Gemini Developer API REST + @google/generative-ai", "Haversine / Geohash / Quantization / Weighted Fusion (Models A, B, C, Env)"],
+    "qa_and_validation": ["Jest 29.7", "Playwright 1.65", "@axe-core/playwright", "@firebase/rules-unit-testing", "Lighthouse 13.6", "Ajv 8", "SwaggerParser 13"]
+  },
+  "aiProviders": [
+    "Gemini Developer API (optional)",
+    "ElevenLabs (planned / scripted stub only)"
+  ],
+  "geminiUseCases": [
+    "Multimodal civic report drafting with EXIF-stripped JPEG media",
+    "Structured JSON validation in English, Marathi and Hindi",
+    "Prior-work translation, moderation pre-screening and text structuring with rule-based fallback"
+  ],
+  "ai_capabilities": {
+    "gemini_civic_draft": "Implemented in src/prototype/gemini.ts (server-side, EXIF stripped via sharp, strict Zod JSON schema, manual fallback, live key required)",
+    "gemini_legacy_helpers": "Partial in src/services/ai.service.ts with deterministic keyword/dictionary fallback",
+    "voice_transcription": "Planned / scripted stub only (provider: simulated_speech_engine)"
+  },
+  "implementation_summary": {
+    "canonicalFeaturesRegistered": 24,
+    "verified": 9,
+    "implemented": 2,
+    "sandbox": 3,
+    "partial": 5,
+    "blocked_configuration": 2,
+    "approval_required": 2,
+    "planned": 1
+  },
+  "evaluation_summary": {
+    "manifestSource": "EVALUATION.json",
+    "safetyBenchDataset": "evaluation/datasets/nirbhaya-safetybench.jsonl",
+    "safetyBenchCases": 24,
+    "liveGeminiStatus": "blocked_without_api_key"
+  },
+  "repositoryUrl": "https://github.com/Sushrut-Kale/metrodemo",
+  "repository_url": "https://github.com/Sushrut-Kale/metrodemo",
+  "liveUrl": null,
+  "deployment_url": null,
+  "documentationRoute": "/evaluation",
+  "documentation_url": "/docs",
+  "demoRoute": "/prototype",
+  "demo_url": "/demo",
+  "demoVideoUrl": null,
+  "license": "UNLICENSED",
+  "licence": "UNLICENSED",
+  "deploymentStatus": "local_prototype",
+  "implementationStatus": "prior_work",
+  "verification": "/evidence/evaluation.json",
+  "source_revision": "db46d08a2f5362b0df57508f5d09153ddfedf738",
+  "generated_at": "2026-12-02T18:20:00.000Z",
+  "limitations": [
+    "Synthetic accounts, sample wards and illustrative route segments in sandbox",
+    "No live 112 police dispatch, commercial SMS gateway or Aadhaar eKYC",
+    "Powered-off handsets and background web browsers cannot transmit continuous GPS",
+    "Gemini live SafetyBench benchmark blocked without GEMINI_API_KEY and PROTOTYPE_GEMINI_MODEL",
+    "Public cloud HTTPS deployment awaits authorized cloud project provisioning"
+  ],
+  "known_limitations": [
+    "Live Gemini benchmark blocked without API credentials",
+    "ElevenLabs voice pipeline is simulated/planned only",
+    "No live police CAD, carrier location ping or UIDAI Aadhaar integration",
+    "Public HTTPS deployment pending Cloud Run / Vercel provisioning"
+  ]
+}

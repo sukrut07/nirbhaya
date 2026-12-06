@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Canonical repository/public documentation sitemap template.
+  Live runtime deployments serve origin-bound URLs dynamically from /sitemap.xml
+  when VITE_PUBLIC_SITE_URL or PUBLIC_BASE_URL is configured to an HTTPS origin.
+  Protected dashboards, authentication views, API endpoints, emergency sessions,
+  private messages, and private evidence paths are intentionally excluded.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://github.com/Sushrut-Kale/metrodemo</loc>
+  </url>
+  <url>
+    <loc>https://github.com/Sushrut-Kale/metrodemo/blob/main/README.md</loc>
+  </url>
+  <url>
+    <loc>https://github.com/Sushrut-Kale/metrodemo/blob/main/ARCHITECTURE.md</loc>
+  </url>
+  <url>
+    <loc>https://github.com/Sushrut-Kale/metrodemo/blob/main/FEATURES_MATRIX.md</loc>
+  </url>
+  <url>
+    <loc>https://github.com/Sushrut-Kale/metrodemo/blob/main/API_AND_ROUTES.md</loc>
+  </url>
+  <url>
+    <loc>https://github.com/Sushrut-Kale/metrodemo/blob/main/GEMINI.md</loc>
+  </url>
+  <url>
+    <loc>https://github.com/Sushrut-Kale/metrodemo/blob/main/JUDGING_ALIGNMENT.md</loc>
+  </url>
+  <url>
+    <loc>https://github.com/Sushrut-Kale/metrodemo/blob/main/INNOVATION.md</loc>
+  </url>
+  <url>
+    <loc>https://github.com/Sushrut-Kale/metrodemo/blob/main/IMPACT.md</loc>
+  </url>
+  <url>
+    <loc>https://github.com/Sushrut-Kale/metrodemo/blob/main/BUSINESS_MODEL.md</loc>
+  </url>
+  <url>
+    <loc>https://github.com/Sushrut-Kale/metrodemo/blob/main/SECURITY_PRIVACY.md</loc>
+  </url>
+  <url>
+    <loc>https://github.com/Sushrut-Kale/metrodemo/blob/main/TESTING_AND_QA.md</loc>
+  </url>
+  <url>
+    <loc>https://github.com/Sushrut-Kale/metrodemo/blob/main/DEMO.md</loc>
+  </url>
+  <url>
+    <loc>https://github.com/Sushrut-Kale/metrodemo/blob/main/LIMITATIONS.md</loc>
+  </url>
+  <url>
+    <loc>https://github.com/Sushrut-Kale/metrodemo/blob/main/MODEL_CARD.md</loc>
+  </url>
+  <url>
+    <loc>https://github.com/Sushrut-Kale/metrodemo/blob/main/DATA_CARD.md</loc>
+  </url>
+  <url>
+    <loc>https://github.com/Sushrut-Kale/metrodemo/blob/main/plan.md</loc>
+  </url>
+  <url>
+    <loc>https://github.com/Sushrut-Kale/metrodemo/blob/main/llms.txt</loc>
+  </url>
+</urlset>

@@ -1,0 +1,687 @@
+{
+  "info": {
+    "name": "NIRBHAYA Backend API (v1)",
+    "description": "Comprehensive Postman Test Collection for NIRBHAYA — Women-Centric Safety Ecosystem",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "idToken",
+      "value": "valid-user-token",
+      "type": "string"
+    },
+    {
+      "key": "civicToken",
+      "value": "civic-agent-token",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "Module A: Auth & Users",
+      "item": [
+        {
+          "name": "Create User Profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Aarohi Deshmukh\",\n  \"username\": \"aarohi_d\",\n  \"phoneNumber\": \"+919876543210\",\n  \"preferredLanguage\": \"hi\",\n  \"privacyPreset\": \"friends_first\"\n}"
+            },
+            "url": "{{baseUrl}}/users/profile"
+          }
+        },
+        {
+          "name": "Get Profile (Me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{idToken}}" }],
+            "url": "{{baseUrl}}/users/me"
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Aarohi D.\",\n  \"privacySettings\": {\n    \"activePreset\": \"travel_mode\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/users/me"
+          }
+        },
+        {
+          "name": "Block User",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetUserId\": \"user_target_456\"\n}"
+            },
+            "url": "{{baseUrl}}/users/block"
+          }
+        },
+        {
+          "name": "Report User",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetUserId\": \"user_target_456\",\n  \"category\": \"harassment\",\n  \"reason\": \"Inappropriate language in messages\"\n}"
+            },
+            "url": "{{baseUrl}}/users/report"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Module B: Community & Social",
+      "item": [
+        {
+          "name": "Create Community",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pune Night Commuters\",\n  \"description\": \"Safe late-night transit discussions and alerts in Pune\"\n}"
+            },
+            "url": "{{baseUrl}}/communities"
+          }
+        },
+        {
+          "name": "List Communities",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/communities?limit=20"
+          }
+        },
+        {
+          "name": "Create Anonymous Post",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"communityId\": \"COMMUNITY_ID_HERE\",\n  \"title\": \"Dark alleyway near station after 9 PM\",\n  \"content\": \"Streetlights have been out for 3 days.\",\n  \"isAnonymous\": true,\n  \"tags\": [\"transit\", \"lighting\"]\n}"
+            },
+            "url": "{{baseUrl}}/posts"
+          }
+        },
+        {
+          "name": "Vote on Post",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetType\": \"post\",\n  \"voteType\": 1\n}"
+            },
+            "url": "{{baseUrl}}/posts/POST_ID_HERE/vote"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Module C: Trusted Contacts & Privacy",
+      "item": [
+        {
+          "name": "Add Trusted Contact",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Radhika Deshmukh\",\n  \"phoneNumber\": \"+919876543210\",\n  \"relationship\": \"family\",\n  \"isPrimaryEmergencyContact\": true,\n  \"canReceiveSOS\": true,\n  \"canViewLocationOnRed\": true\n}"
+            },
+            "url": "{{baseUrl}}/contacts"
+          }
+        },
+        {
+          "name": "List Contacts",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{idToken}}" }],
+            "url": "{{baseUrl}}/contacts"
+          }
+        },
+        {
+          "name": "Create Circle",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hostel Friends\",\n  \"memberContactIds\": [],\n  \"autoAlertOnAmber\": true,\n  \"autoAlertOnRed\": true\n}"
+            },
+            "url": "{{baseUrl}}/circles"
+          }
+        },
+        {
+          "name": "Update Privacy Preset",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activePreset\": \"private_outing\"\n}"
+            },
+            "url": "{{baseUrl}}/privacy/preferences"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Module D & E: Safety Sessions & Emergency SOS",
+      "item": [
+        {
+          "name": "Start Safety Session",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destinationName\": \"Kothrud Bus Stand\",\n  \"expectedDurationMinutes\": 30,\n  \"activeCircles\": [],\n  \"initialLocation\": {\n    \"latitude\": 18.5074,\n    \"longitude\": 73.8077,\n    \"accuracyMeters\": 8,\n    \"connectivity\": \"cellular\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/safety/sessions"
+          }
+        },
+        {
+          "name": "Send GPS Heartbeat",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": 18.5102,\n  \"longitude\": 73.8124,\n  \"accuracyMeters\": 6,\n  \"batteryLevelPercent\": 85,\n  \"connectivity\": \"cellular\"\n}"
+            },
+            "url": "{{baseUrl}}/safety/sessions/SESSION_ID_HERE/heartbeat"
+          }
+        },
+        {
+          "name": "Safety Check-In",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"extend_journey\",\n  \"extensionMinutes\": 15\n}"
+            },
+            "url": "{{baseUrl}}/safety/sessions/SESSION_ID_HERE/checkin"
+          }
+        },
+        {
+          "name": "Record Expected Shutdown",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"low_battery\",\n  \"batteryLevelPercent\": 2\n}"
+            },
+            "url": "{{baseUrl}}/safety/sessions/SESSION_ID_HERE/shutdown"
+          }
+        },
+        {
+          "name": "End Safety Session",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"arrived_safely\"\n}"
+            },
+            "url": "{{baseUrl}}/safety/sessions/SESSION_ID_HERE/end"
+          }
+        },
+        {
+          "name": "Trigger Red Emergency SOS",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"severity\": \"red\",\n  \"triggerSource\": \"manual_button\",\n  \"idempotencyKey\": \"sos_req_01928374\",\n  \"location\": {\n    \"latitude\": 18.5204,\n    \"longitude\": 73.8567,\n    \"accuracyMeters\": 5,\n    \"connectivity\": \"cellular\"\n  },\n  \"notes\": \"Followed by unknown person\"\n}"
+            },
+            "url": "{{baseUrl}}/sos"
+          }
+        },
+        {
+          "name": "Acknowledge SOS Alert",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactId\": \"CONTACT_ID_HERE\",\n  \"notes\": \"I am responding now.\"\n}"
+            },
+            "url": "{{baseUrl}}/sos/ALERT_ID_HERE/acknowledge"
+          }
+        },
+        {
+          "name": "Cancel Emergency SOS",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cancellationReason\": \"Reached home safely with friends. False alarm resolved.\"\n}"
+            },
+            "url": "{{baseUrl}}/sos/ALERT_ID_HERE/cancel"
+          }
+        },
+        {
+          "name": "Trigger Durable Escalation Evaluation",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{idToken}}" }],
+            "url": "{{baseUrl}}/safety/escalate"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Module F & G: Maps & Assistance Directory",
+      "item": [
+        {
+          "name": "Get Nearby Facilities & Helplines",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{idToken}}" }],
+            "url": "{{baseUrl}}/maps/nearby?latitude=18.5300&longitude=73.8440&radiusMeters=5000"
+          }
+        },
+        {
+          "name": "Compare Routes with Observations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{idToken}}" }],
+            "url": "{{baseUrl}}/maps/routes?originLat=18.5300&originLng=73.8440&destLat=18.5200&destLng=73.8500&travelMode=walking"
+          }
+        },
+        {
+          "name": "Search Assistance Directory",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{idToken}}" }],
+            "url": "{{baseUrl}}/maps/assistance-points?city=Pune&category=one_stop_centre"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Module H: Multilingual AI Services",
+      "item": [
+        {
+          "name": "Translate Safety Text",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Help me\",\n  \"targetLanguage\": \"mr\"\n}"
+            },
+            "url": "{{baseUrl}}/ai/translate"
+          }
+        },
+        {
+          "name": "Moderate Content",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Streetlights on FC Road are well functioning.\"\n}"
+            },
+            "url": "{{baseUrl}}/ai/moderate"
+          }
+        },
+        {
+          "name": "Structure Incident Report",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rawText\": \"The streetlights are broken and completely dark near the bus stop in Deccan\",\n  \"preferredLanguage\": \"en\"\n}"
+            },
+            "url": "{{baseUrl}}/ai/structure-report"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Module I & J: Infrastructure, Evidence & Civic",
+      "item": [
+        {
+          "name": "Submit Infrastructure Report",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"issueType\": \"broken_streetlight\",\n  \"title\": \"Dark street near bus stand\",\n  \"description\": \"Three streetlights are non-functional\",\n  \"locationName\": \"Swargate, Pune\",\n  \"latitude\": 18.5018,\n  \"longitude\": 73.8585,\n  \"isAnonymous\": true\n}"
+            },
+            "url": "{{baseUrl}}/reports"
+          }
+        },
+        {
+          "name": "Store Private Evidence (Isolated Vault)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Bus Harassment Incident\",\n  \"incidentType\": \"verbal_harassment\",\n  \"notesEncrypted\": \"ENCRYPTED_DATA_HERE\",\n  \"mediaFilePaths\": [\"private_evidence/user_1/audio_01.m4a\"],\n  \"incidentTimestamp\": \"2026-11-30T17:30:00.000Z\",\n  \"retentionDays\": 365\n}"
+            },
+            "url": "{{baseUrl}}/evidence"
+          }
+        },
+        {
+          "name": "Get Civic Dashboard (Aggregated Only)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{civicToken}}" }],
+            "url": "{{baseUrl}}/civic/dashboard"
+          }
+        },
+        {
+          "name": "Create Civic Case (Civic Agent Role)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{civicToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reportId\": \"REPORT_ID_HERE\",\n  \"organisationId\": \"pmc_pune\",\n  \"assignedOfficerName\": \"Officer K. Shinde\",\n  \"priority\": \"high\"\n}"
+            },
+            "url": "{{baseUrl}}/civic/cases"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Module K: AI Threat Intelligence & Safety Alerts",
+      "item": [
+        {
+          "name": "Assess Real-Time Threat",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": 18.5204,\n  \"longitude\": 73.8567,\n  \"districtName\": \"PUNE\"\n}"
+            },
+            "url": "{{baseUrl}}/threat/assess"
+          }
+        },
+        {
+          "name": "Get Nearby Hazards & Amenities",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/threat/nearby?latitude=18.5204&longitude=73.8567&radiusMeters=1000",
+              "host": ["{{baseUrl}}"],
+              "path": ["threat", "nearby"],
+              "query": [
+                { "key": "latitude", "value": "18.5204" },
+                { "key": "longitude", "value": "73.8567" },
+                { "key": "radiusMeters", "value": "1000" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Evaluate Candidate Routes",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"origin\": {\n    \"latitude\": 18.5204,\n    \"longitude\": 73.8415\n  },\n  \"destination\": {\n    \"latitude\": 18.5520,\n    \"longitude\": 73.8730\n  }\n}"
+            },
+            "url": "{{baseUrl}}/threat/routes"
+          }
+        },
+        {
+          "name": "Get Proactive Safety Alerts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/threat/alerts?latitude=18.5204&longitude=73.8567&language=en",
+              "host": ["{{baseUrl}}"],
+              "path": ["threat", "alerts"],
+              "query": [
+                { "key": "latitude", "value": "18.5204" },
+                { "key": "longitude", "value": "73.8567" },
+                { "key": "language", "value": "en" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Submit Calibration Feedback",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assessmentId\": \"ASSESSMENT_UUID_HERE\",\n  \"userPerception\": \"normal\",\n  \"actualIncidentOccurred\": false,\n  \"notes\": \"Well-lit stretch with open shops\"\n}"
+            },
+            "url": "{{baseUrl}}/threat/feedback"
+          }
+        },
+        {
+          "name": "Get Model Info & Invariants",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/threat/model-info"
+          }
+        },
+        {
+          "name": "Get Benchmark Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/threat/benchmark-summary"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Module L: Pune Pilot & Personalized Alerts",
+      "item": [
+        {
+          "name": "Get Pilot Areas & Coverage",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" }
+            ],
+            "url": "{{baseUrl}}/pilot/areas"
+          }
+        },
+        {
+          "name": "Register Pilot Volunteer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cohort\": \"pune_student\",\n  \"pilotAreaKey\": \"kothrud\",\n  \"hasConsented\": true\n}"
+            },
+            "url": "{{baseUrl}}/pilot/participants/register"
+          }
+        },
+        {
+          "name": "Get Pilot Overview (Admin Only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{civicToken}}" }
+            ],
+            "url": "{{baseUrl}}/pilot/overview"
+          }
+        },
+        {
+          "name": "Get Model Monitoring Metrics (Admin Only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{civicToken}}" }
+            ],
+            "url": "{{baseUrl}}/pilot/model-monitor"
+          }
+        },
+        {
+          "name": "Get Alert Preferences",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" }
+            ],
+            "url": "{{baseUrl}}/threat/alert-preferences"
+          }
+        },
+        {
+          "name": "Update Alert Preferences",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"minimumSeverity\": \"medium\",\n  \"quietHours\": {\n    \"enabled\": true,\n    \"startHour\": 23,\n    \"endHour\": 6\n  },\n  \"vibrationEnabled\": true,\n  \"pushEnabled\": true,\n  \"debounceCooldownMinutes\": 15\n}"
+            },
+            "url": "{{baseUrl}}/threat/alert-preferences"
+          }
+        },
+        {
+          "name": "Submit Alert Feedback",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{idToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"feedback\": \"helpful\",\n  \"comment\": \"Warned of unlit pedestrian alley on Karve Road.\"\n}"
+            },
+            "url": "{{baseUrl}}/threat/alerts/ALERT_EVENT_ID/feedback"
+          }
+        }
+      ]
+    }
+  ]
+}

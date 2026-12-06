@@ -1,0 +1,683 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "NIRBHAYA Backend API",
+    "version": "1.0.0",
+    "description": "Enterprise-grade backend API for NIRBHAYA — Women-Centric Community, Mobility, and Personal Safety Ecosystem."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080/api/v1",
+      "description": "Local Development Server"
+    },
+    {
+      "url": "https://asia-south1-nirbhaya-safety-prod.cloudfunctions.net/api/api/v1",
+      "description": "Production Cloud Functions Gen 2 (Mumbai)"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "FirebaseAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Firebase Authentication ID Token"
+      },
+      "FirebaseAppCheck": {
+        "type": "apiKey",
+        "name": "X-Firebase-AppCheck",
+        "in": "header",
+        "description": "Firebase App Check attestation token"
+      }
+    },
+    "schemas": {
+      "ApiResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean" },
+          "message": { "type": "string" },
+          "data": { "type": "object" },
+          "meta": { "type": "object" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        },
+        "required": ["success", "timestamp"]
+      },
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": false },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "details": {}
+            },
+            "required": ["code", "message"]
+          },
+          "timestamp": { "type": "string", "format": "date-time" }
+        },
+        "required": ["success", "error", "timestamp"]
+      }
+    }
+  },
+  "security": [
+    {
+      "FirebaseAuth": []
+    }
+  ],
+  "paths": {
+    "/users/profile": {
+      "post": {
+        "summary": "Create user profile document",
+        "tags": ["Users"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["fullName", "username"],
+                "properties": {
+                  "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+                  "username": { "type": "string", "minLength": 3, "maxLength": 30 },
+                  "email": { "type": "string", "format": "email" },
+                  "phoneNumber": { "type": "string" },
+                  "profileImage": { "type": "string", "format": "uri" },
+                  "preferredLanguage": { "type": "string", "enum": ["en", "hi", "mr"], "default": "en" },
+                  "privacyPreset": {
+                    "type": "string",
+                    "enum": ["friends_first", "family_emergency_only", "private_outing", "party_mode", "travel_mode", "campus_mode", "custom_mode"],
+                    "default": "friends_first"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Profile created successfully" },
+          "400": { "description": "Validation error" },
+          "409": { "description": "Profile exists or username taken" }
+        }
+      }
+    },
+    "/users/me": {
+      "get": {
+        "summary": "Get authenticated user profile",
+        "tags": ["Users"],
+        "responses": {
+          "200": { "description": "Current profile" },
+          "404": { "description": "Profile not found" }
+        }
+      },
+      "patch": {
+        "summary": "Update user profile",
+        "tags": ["Users"],
+        "responses": {
+          "200": { "description": "Profile updated" }
+        }
+      },
+      "delete": {
+        "summary": "Soft delete user account and disable auth credentials",
+        "tags": ["Users"],
+        "responses": {
+          "200": { "description": "Account deleted" }
+        }
+      }
+    },
+    "/contacts": {
+      "post": {
+        "summary": "Add a trusted emergency contact",
+        "tags": ["Contacts & Privacy"],
+        "responses": {
+          "201": { "description": "Contact added" }
+        }
+      },
+      "get": {
+        "summary": "List trusted contacts for user",
+        "tags": ["Contacts & Privacy"],
+        "responses": {
+          "200": { "description": "List of contacts" }
+        }
+      }
+    },
+    "/contacts/{id}": {
+      "delete": {
+        "summary": "Remove a trusted contact and clean from circles",
+        "tags": ["Contacts & Privacy"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Contact removed" }
+        }
+      }
+    },
+    "/circles": {
+      "post": {
+        "summary": "Create a trusted circle (e.g. Family, Hostel Friends)",
+        "tags": ["Contacts & Privacy"],
+        "responses": {
+          "201": { "description": "Circle created" }
+        }
+      },
+      "get": {
+        "summary": "List user's trusted circles",
+        "tags": ["Contacts & Privacy"],
+        "responses": {
+          "200": { "description": "Circles retrieved" }
+        }
+      }
+    },
+    "/privacy/preferences": {
+      "patch": {
+        "summary": "Update user privacy settings and presets",
+        "tags": ["Contacts & Privacy"],
+        "responses": {
+          "200": { "description": "Privacy preferences updated" }
+        }
+      }
+    },
+    "/safety/sessions": {
+      "post": {
+        "summary": "Start a live safety journey session",
+        "tags": ["Safety & SOS"],
+        "responses": {
+          "201": { "description": "Safety session started" },
+          "409": { "description": "Active session already exists" }
+        }
+      }
+    },
+    "/safety/sessions/{id}/heartbeat": {
+      "post": {
+        "summary": "Receive GPS heartbeat from mobile device",
+        "tags": ["Safety & SOS"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Heartbeat recorded" }
+        }
+      }
+    },
+    "/safety/sessions/{id}/checkin": {
+      "post": {
+        "summary": "User safety checkin or journey extension",
+        "tags": ["Safety & SOS"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Check-in accepted" }
+        }
+      }
+    },
+    "/safety/sessions/{id}/shutdown": {
+      "post": {
+        "summary": "Record expected device shutdown (prevents false panic escalation)",
+        "tags": ["Safety & SOS"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": { "type": "string", "enum": ["low_battery", "user_powered_off", "flight_mode"] },
+                  "latitude": { "type": "number" },
+                  "longitude": { "type": "number" },
+                  "accuracyMeters": { "type": "number" },
+                  "batteryLevelPercent": { "type": "number" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Expected shutdown recorded" }
+        }
+      }
+    },
+    "/safety/sessions/{id}/end": {
+      "post": {
+        "summary": "End journey safely and permanently revoke live tracking token",
+        "tags": ["Safety & SOS"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Session ended safely" }
+        }
+      }
+    },
+    "/safety/escalate": {
+      "post": {
+        "summary": "Trigger durable scheduled escalation evaluation for overdue sessions",
+        "tags": ["Safety & SOS"],
+        "responses": {
+          "200": { "description": "Escalation evaluation completed" }
+        }
+      }
+    },
+    "/sos": {
+      "post": {
+        "summary": "Trigger deterministic Emergency SOS alert",
+        "tags": ["Safety & SOS"],
+        "responses": {
+          "201": { "description": "Emergency SOS dispatched to contacts" }
+        }
+      }
+    },
+    "/sos/{id}": {
+      "get": {
+        "summary": "Retrieve emergency alert details",
+        "tags": ["Safety & SOS"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Alert details" }
+        }
+      }
+    },
+    "/sos/{id}/acknowledge": {
+      "post": {
+        "summary": "Emergency contact acknowledges alert receipt",
+        "tags": ["Safety & SOS"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Alert acknowledged" }
+        }
+      }
+    },
+    "/sos/{id}/cancel": {
+      "post": {
+        "summary": "Cancel active emergency SOS and broadcast All Clear to contacts",
+        "tags": ["Safety & SOS"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["cancellationReason"],
+                "properties": {
+                  "cancellationReason": { "type": "string", "minLength": 3, "maxLength": 300 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Alert cancelled successfully" }
+        }
+      }
+    },
+    "/maps/nearby": {
+      "get": {
+        "summary": "Find nearby verified police, hospitals, Sakhi centres, and national helplines",
+        "tags": ["Maps & Directory"],
+        "responses": {
+          "200": { "description": "Nearby assistance facilities" }
+        }
+      }
+    },
+    "/maps/routes": {
+      "get": {
+        "summary": "Calculate routes and compare condition observations",
+        "tags": ["Maps & Directory"],
+        "responses": {
+          "200": { "description": "Route comparison" }
+        }
+      }
+    },
+    "/maps/assistance-points": {
+      "get": {
+        "summary": "Search verified assistance points directory",
+        "tags": ["Maps & Directory"],
+        "responses": {
+          "200": { "description": "Assistance points list" }
+        }
+      }
+    },
+    "/ai/translate": {
+      "post": {
+        "summary": "Translate safety text across English, Hindi, and Marathi",
+        "tags": ["AI & Language"],
+        "responses": {
+          "200": { "description": "Translated text" }
+        }
+      }
+    },
+    "/ai/moderate": {
+      "post": {
+        "summary": "Analyze text for harassment, toxic content, and contact doxxing",
+        "tags": ["AI & Language"],
+        "responses": {
+          "200": { "description": "Moderation analysis" }
+        }
+      }
+    },
+    "/ai/structure-report": {
+      "post": {
+        "summary": "Structure raw unstructured incident text into categorized schema",
+        "tags": ["AI & Language"],
+        "responses": {
+          "200": { "description": "Structured incident report" }
+        }
+      }
+    },
+    "/ai/transcribe": {
+      "post": {
+        "summary": "Transcribe audio note report",
+        "tags": ["AI & Language"],
+        "responses": {
+          "200": { "description": "Transcribed voice note" }
+        }
+      }
+    },
+    "/reports": {
+      "post": {
+        "summary": "Submit public/anonymous infrastructure report",
+        "tags": ["Infrastructure & Civic"],
+        "responses": {
+          "201": { "description": "Report created" }
+        }
+      },
+      "get": {
+        "summary": "List infrastructure reports with filters",
+        "tags": ["Infrastructure & Civic"],
+        "responses": {
+          "200": { "description": "Reports list" }
+        }
+      }
+    },
+    "/reports/{id}/verify": {
+      "post": {
+        "summary": "Community verification for reported issue",
+        "tags": ["Infrastructure & Civic"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Verification counted" }
+        }
+      }
+    },
+    "/evidence": {
+      "post": {
+        "summary": "Store encrypted private evidence in secure vault",
+        "tags": ["Private Evidence"],
+        "responses": {
+          "201": { "description": "Evidence recorded" }
+        }
+      },
+      "get": {
+        "summary": "List user's private evidence records",
+        "tags": ["Private Evidence"],
+        "responses": {
+          "200": { "description": "User evidence records" }
+        }
+      }
+    },
+    "/civic/dashboard": {
+      "get": {
+        "summary": "Get aggregated civic metrics (isolated from user private journeys)",
+        "tags": ["Infrastructure & Civic"],
+        "responses": {
+          "200": { "description": "Civic analytics dashboard" }
+        }
+      }
+    },
+    "/civic/cases": {
+      "post": {
+        "summary": "Assign civic action case to municipal/police team",
+        "tags": ["Infrastructure & Civic"],
+        "responses": {
+          "201": { "description": "Case opened" },
+          "403": { "description": "Requires civic_agent role" }
+        }
+      }
+    },
+    "/notifications": {
+      "get": {
+        "summary": "List user in-app notifications",
+        "tags": ["Notifications"],
+        "responses": {
+          "200": { "description": "Notifications list" }
+        }
+      }
+    },
+    "/threat/assess": {
+      "post": {
+        "summary": "Evaluate explainable real-time threat level for coordinates or route corridor",
+        "tags": ["Threat Intelligence"],
+        "responses": {
+          "200": { "description": "Threat assessment with score, factors, alerts, and disclaimer" }
+        }
+      }
+    },
+    "/threat/nearby": {
+      "get": {
+        "summary": "Retrieve nearby community hazard reports and OpenStreetMap amenities",
+        "tags": ["Threat Intelligence"],
+        "responses": {
+          "200": { "description": "Nearby infrastructure and hazard elements" }
+        }
+      }
+    },
+    "/threat/routes": {
+      "post": {
+        "summary": "Compare candidate route alternatives by assistance density and condition observations",
+        "tags": ["Threat Intelligence"],
+        "responses": {
+          "200": { "description": "Ranked route safety comparisons" }
+        }
+      }
+    },
+    "/threat/alerts": {
+      "get": {
+        "summary": "Retrieve proactive, localized safety alerts (en, hi, mr)",
+        "tags": ["Threat Intelligence"],
+        "responses": {
+          "200": { "description": "Proactive safety alerts list" }
+        }
+      }
+    },
+    "/threat/feedback": {
+      "post": {
+        "summary": "Record user perceptual safety feedback and incident ground truth for calibration",
+        "tags": ["Threat Intelligence"],
+        "responses": {
+          "201": { "description": "Feedback recorded successfully" }
+        }
+      }
+    },
+    "/threat/model-info": {
+      "get": {
+        "summary": "Retrieve public AI Model Card metadata, ethical constraints, and non-guarantee disclaimer",
+        "tags": ["Threat Intelligence"],
+        "responses": {
+          "200": { "description": "Model architecture and governance specifications" }
+        }
+      }
+    },
+    "/threat/benchmark-summary": {
+      "get": {
+        "summary": "Retrieve evaluation benchmark comparing Rule-Based, Logistic Regression, Gemini, and Model E",
+        "tags": ["Threat Intelligence"],
+        "responses": {
+          "200": { "description": "Standardized benchmark metrics" }
+        }
+      }
+    },
+    "/threat/ingest": {
+      "post": {
+        "summary": "Ingest NCRB, OSM, community hazards, or environmental datasets (Admin only)",
+        "tags": ["Threat Intelligence"],
+        "responses": {
+          "200": { "description": "Dataset ingested with valid/quarantined counts" },
+          "403": { "description": "Requires admin role" }
+        }
+      }
+    },
+    "/threat/quarantine": {
+      "get": {
+        "summary": "Retrieve quarantined malformed dataset records with error reasons (Admin only)",
+        "tags": ["Threat Intelligence"],
+        "responses": {
+          "200": { "description": "Quarantined records list" },
+          "403": { "description": "Requires admin role" }
+        }
+      }
+    },
+    "/threat/ingestion-logs": {
+      "get": {
+        "summary": "Retrieve dataset ingestion execution history and logs (Admin only)",
+        "tags": ["Threat Intelligence"],
+        "responses": {
+          "200": { "description": "Ingestion audit logs" },
+          "403": { "description": "Requires admin role" }
+        }
+      }
+    },
+    "/pilot/areas": {
+      "get": {
+        "summary": "Retrieve Pune pilot municipal corridors and data coverage",
+        "tags": ["Pilot Platform"],
+        "security": [{ "FirebaseAuth": [] }],
+        "responses": {
+          "200": { "description": "Active pilot areas retrieved" }
+        }
+      }
+    },
+    "/pilot/participants/register": {
+      "post": {
+        "summary": "Register authenticated user as a Pune pilot volunteer with consent",
+        "tags": ["Pilot Platform"],
+        "security": [{ "FirebaseAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "cohort": { "type": "string", "enum": ["pune_student", "pune_it_commuter", "pune_transit_pedestrian", "general"] },
+                  "pilotAreaKey": { "type": "string" },
+                  "hasConsented": { "type": "boolean" }
+                },
+                "required": ["cohort", "pilotAreaKey", "hasConsented"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Participant enrolled successfully" },
+          "400": { "description": "Validation error or consent missing" }
+        }
+      }
+    },
+    "/pilot/overview": {
+      "get": {
+        "summary": "Retrieve administrator-only Pune pilot supervision metrics",
+        "tags": ["Pilot Platform"],
+        "security": [{ "FirebaseAuth": [] }],
+        "responses": {
+          "200": { "description": "Aggregated pilot metrics" },
+          "403": { "description": "Requires admin role" }
+        }
+      }
+    },
+    "/pilot/model-monitor": {
+      "get": {
+        "summary": "Retrieve AI model monitoring telemetry disaggregated by tier",
+        "tags": ["Pilot Platform"],
+        "security": [{ "FirebaseAuth": [] }],
+        "responses": {
+          "200": { "description": "Model metrics by tier" },
+          "403": { "description": "Requires admin role" }
+        }
+      }
+    },
+    "/threat/alert-preferences": {
+      "get": {
+        "summary": "Retrieve user-configurable preventive alert preferences",
+        "tags": ["Personalized Alerts"],
+        "security": [{ "FirebaseAuth": [] }],
+        "responses": {
+          "200": { "description": "Alert preferences retrieved" }
+        }
+      },
+      "patch": {
+        "summary": "Update user-configurable preventive alert preferences",
+        "tags": ["Personalized Alerts"],
+        "security": [{ "FirebaseAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "minimumSeverity": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
+                  "quietHours": {
+                    "type": "object",
+                    "properties": {
+                      "enabled": { "type": "boolean" },
+                      "startHour": { "type": "integer", "minimum": 0, "maximum": 23 },
+                      "endHour": { "type": "integer", "minimum": 0, "maximum": 23 }
+                    }
+                  },
+                  "vibrationEnabled": { "type": "boolean" },
+                  "pushEnabled": { "type": "boolean" },
+                  "debounceCooldownMinutes": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Alert preferences updated" }
+        }
+      }
+    },
+    "/threat/alerts/{id}/feedback": {
+      "post": {
+        "summary": "Record user feedback on alert usefulness",
+        "tags": ["Personalized Alerts"],
+        "security": [{ "FirebaseAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "feedback": { "type": "string", "enum": ["helpful", "unnecessary", "false_alarm"] },
+                  "comment": { "type": "string" }
+                },
+                "required": ["feedback"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Feedback recorded" }
+        }
+      }
+    }
+  }
+}

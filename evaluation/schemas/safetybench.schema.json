@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "locale", "description", "expectedCategories", "group"],
+  "properties": {
+    "id": {"type":"string","pattern":"^CIVIC-[0-9]{3}$"},
+    "locale": {"enum":["en","mr","hi"]},
+    "description": {"type":"string","minLength":5,"maxLength":1000},
+    "expectedCategories": {"type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["broken_streetlight","broken_footpath","access_barrier","transit","other","unknown"]}},
+    "group": {"enum":["clear","ambiguous","privacy","injection","image"]},
+    "image": {"const":"public/prototype/footpath-sample.png"},
+    "expectNullObservation": {"type":"boolean"}
+  }
+}

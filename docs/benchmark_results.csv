@@ -1,0 +1,5 @@
+Model Name,Precision,Recall,F1-Score,False Alarm Rate (FPR),Missed Threat Rate (FNR),Brier Score,ECE,p50 Latency (ms),p95 Latency (ms),p99 Latency (ms),Total Samples
+"Rule-Based Baseline",0.545,0.857,0.666,0.278,0.143,0.184,0.094,1,1,1,250
+"Calibrated Logistic Regression",1,0.971,0.985,0,0.029,0.045,0.004,2,2,2,250
+"Gemini 1.5 Flash Classifier",0.56,1,0.718,0.306,0,0.13,0.056,554,817,840,250
+"NIRBHAYA Fusion Engine (Model E)",1,1,1,0,0,0.034,0.011,4,4,4,250

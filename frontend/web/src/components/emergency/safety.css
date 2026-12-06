@@ -1,0 +1,49 @@
+.safety-dock {
+  position: fixed;
+  z-index: 42;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  display: grid;
+  gap: 4px;
+  max-width: calc(100vw - 24px);
+  padding: 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: 19px;
+  box-shadow: 0 5px 22px #1a0c421b;
+  color: var(--text);
+}
+.safety-pulse { display: flex; align-items: center; justify-content: flex-start; gap: 6px; min-height: 30px; padding-inline: 5px; font-size: .68rem; font-weight: 600; cursor: pointer; }
+.safety-online { color: var(--sage); }
+.safety-offline { color: var(--emergency); }
+.safety-drawer-overlay { z-index: 60; }
+.safety-drawer {
+  position: fixed;
+  z-index: 61;
+  inset: auto 0 0;
+  display: grid;
+  gap: 16px;
+  width: min(100%, 540px);
+  max-height: 88dvh;
+  margin-left: auto;
+  padding: 20px 20px max(20px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: 24px 24px 0 0;
+  background: var(--surface);
+  color: var(--text);
+  animation: safety-sheet-in .23s ease-out both;
+}
+.safety-recipient-group { border: 1px solid var(--border-strong); border-radius: 14px; background: var(--surface-soft); }
+.safety-recipient-group summary { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 12px; cursor: pointer; font-size: .875rem; font-weight: 600; }
+.safety-recipient-group[open] summary > svg:last-child { transform: rotate(180deg); }
+.safety-recipient { display: flex; align-items: center; min-height: 40px; padding: 6px 10px; border-radius: 10px; background: var(--surface-elevated); font-size: .875rem; font-weight: 600; }
+.safety-recipient-urgent { border: 1px solid currentColor; color: var(--emergency); }
+.safety-recipient:hover { text-decoration: underline; }
+@keyframes safety-sheet-in { from { opacity: 0; transform: translateY(22px); } }
+@media (min-width: 768px) { .safety-drawer { inset: 0 0 0 auto; max-height: 100dvh; align-content: start; border-radius: 24px 0 0 24px; } }
+@media (max-width: 767px) { .safety-dock-workspace { bottom: calc(65px + env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: reduce) { .safety-drawer { animation: none; } }
+.site-atmosphere-content { padding-bottom: 82px; }
+html { scroll-padding-bottom: 112px; }
+@media (max-width: 767px) { html { scroll-padding-bottom: 150px; } }

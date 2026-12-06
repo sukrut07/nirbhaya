@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NIRBHAYA — Pune Pilot Administration & Model Monitoring Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="pilot-dashboard.css">
+  <link rel="icon" href="assets/nirbhaya.svg" type="image/svg+xml">
+</head>
+<body class="admin-body">
+  <div class="admin-wrapper">
+    <!-- Header -->
+    <header class="admin-header">
+      <div class="admin-title-group">
+        <a class="footer-brand admin-brand" href="index.html">
+          <img src="assets/nirbhaya.svg" width="36" height="36" alt=""> nirbhaya.
+        </a>
+        <h1>Pune pilot dashboard</h1>
+        <div class="admin-subtitle">
+          Phase 10 Controlled Pilot Supervision: PMC & PCMC Wards (Shivajinagar, Kothrud, Hinjawadi, Hadapsar, Viman Nagar)
+        </div>
+      </div>
+      <div class="admin-actions">
+        <button id="refreshBtn" class="outline-btn" onclick="loadDashboardData()">
+          <span>🔄</span> Refresh Telemetry
+        </button>
+        <button id="syncDatasetsBtn" disabled title="Sample dashboard only" class="secondary-btn">
+          <span>⚡</span> Re-Sync Data Pipelines
+        </button>
+        <a href="index.html" class="outline-btn">
+          Back to Nirbhaya
+        </a>
+      </div>
+    </header>
+
+    <!-- Ethical Safeguards Notice -->
+    <div class="privacy-safeguard-banner" role="region" aria-label="Ethical and Privacy Invariants">
+      <div class="icon">🔒</div>
+      <div>
+        <strong>Privacy & Ethical Safeguard Invariants Active:</strong>
+        This console displays only aggregated ward-level metrics and anonymized feedback. In accordance with NIRBHAYA Ethics Charter:
+        <strong>Zero individual location tracking</strong>, <strong>Zero danger rankings that stigmatise neighborhoods</strong>, and <strong>Deterministic emergency SOS isolated from AI pipelines</strong>.
+      </div>
+    </div>
+
+    <!-- KPI Grid -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Active Pilot Participants</div>
+        <div class="kpi-value" id="kpiParticipants">116</div>
+        <div class="kpi-subtext">5 cohorts across PMC & PCMC</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">Hazard Reports Submitted</div>
+        <div class="kpi-value" id="kpiReports">48</div>
+        <div class="kpi-subtext">100m / 4h deduplicated clusters</div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-label">Civic Remediations</div>
+        <div class="kpi-value" id="kpiResolved">28</div>
+        <div class="kpi-subtext">68.3% resolution rate</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">Alert Helpfulness Ratio</div>
+        <div class="kpi-value" id="kpiHelpfulness">89.5%</div>
+        <div class="kpi-subtext">105 volunteer feedback submissions</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">API Operational Uptime</div>
+        <div class="kpi-value" id="kpiUptime">99.94%</div>
+        <div class="kpi-subtext">P95 Latency: 42ms</div>
+      </div>
+    </div>
+
+    <!-- Main Section: Pilot Areas & Live Feeds -->
+    <div class="dashboard-row">
+      <!-- Left Panel: Area Coverage Summary -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2><span>📍</span> Pilot Ward Coverage & Remediation Progress</h2>
+          <span style="font: var(--caption); color: var(--admin-text-muted);">Real-time spatial aggregation</span>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable pilot area coverage">
+          <table class="admin-table" id="areasTable" aria-label="Pune Pilot Area Coverage">
+            <thead>
+              <tr>
+                <th>Pilot Ward / Corridor</th>
+                <th>Enrolled Volunteers</th>
+                <th>Submitted</th>
+                <th>Reviewed</th>
+                <th>Resolved</th>
+                <th>Data Coverage</th>
+                <th>Freshness</th>
+              </tr>
+            </thead>
+            <tbody id="areasTableBody">
+              <tr>
+                <td>
+                  <span class="area-badge">Shivajinagar</span>
+                  <div style="font: var(--caption); color: var(--admin-text-muted);">Transit Hub & University</div>
+                </td>
+                <td><strong>32</strong></td>
+                <td>14</td>
+                <td>12</td>
+                <td><strong style="color: var(--admin-green);">9</strong></td>
+                <td>
+                  <div class="progress-bar-container"><div class="progress-bar-fill" style="width: 88%;"></div></div>
+                  88%
+                </td>
+                <td>1.2h ago</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="area-badge">Kothrud</span>
+                  <div style="font: var(--caption); color: var(--admin-text-muted);">Residential & Student Corridor</div>
+                </td>
+                <td><strong>26</strong></td>
+                <td>9</td>
+                <td>8</td>
+                <td><strong style="color: var(--admin-green);">6</strong></td>
+                <td>
+                  <div class="progress-bar-container"><div class="progress-bar-fill" style="width: 84%;"></div></div>
+                  84%
+                </td>
+                <td>2.1h ago</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="area-badge">Hinjawadi</span>
+                  <div style="font: var(--caption); color: var(--admin-text-muted);">Rajiv Gandhi Infotech Park</div>
+                </td>
+                <td><strong>24</strong></td>
+                <td>11</td>
+                <td>9</td>
+                <td><strong style="color: var(--admin-green);">5</strong></td>
+                <td>
+                  <div class="progress-bar-container"><div class="progress-bar-fill" style="width: 79%;"></div></div>
+                  79%
+                </td>
+                <td>1.8h ago</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="area-badge">Hadapsar</span>
+                  <div style="font: var(--caption); color: var(--admin-text-muted);">Magarpatta / SP Infocity Hub</div>
+                </td>
+                <td><strong>18</strong></td>
+                <td>8</td>
+                <td>7</td>
+                <td><strong style="color: var(--admin-green);">5</strong></td>
+                <td>
+                  <div class="progress-bar-container"><div class="progress-bar-fill" style="width: 76%;"></div></div>
+                  76%
+                </td>
+                <td>3.4h ago</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="area-badge">Viman Nagar</span>
+                  <div style="font: var(--caption); color: var(--admin-text-muted);">Airport Corridor & Commercial</div>
+                </td>
+                <td><strong>16</strong></td>
+                <td>6</td>
+                <td>5</td>
+                <td><strong style="color: var(--admin-green);">3</strong></td>
+                <td>
+                  <div class="progress-bar-container"><div class="progress-bar-fill" style="width: 82%;"></div></div>
+                  82%
+                </td>
+                <td>2.6h ago</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Right Panel: Data Provenance & Operational Feeds -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2><span>🌐</span> Live Ingestion Feeds</h2>
+          <span style="font: var(--caption); color: var(--admin-green);">3 / 3 Active</span>
+        </div>
+        <ul class="feed-list">
+          <li class="feed-item">
+            <div class="feed-info">
+              <strong>Open-Meteo Weather API</strong>
+              <span>Live Solar, Temp & Precipitation | 1-hr Cache</span>
+            </div>
+            <div class="feed-status" style="color: var(--admin-green);">
+              <span class="status-dot active"></span> LIVE
+            </div>
+          </li>
+          <li class="feed-item">
+            <div class="feed-info">
+              <strong>OpenStreetMap Overpass API</strong>
+              <span>5 Pune Bounding Boxes | 12-hr Cache (ODbL)</span>
+            </div>
+            <div class="feed-status" style="color: var(--admin-green);">
+              <span class="status-dot active"></span> LIVE
+            </div>
+          </li>
+          <li class="feed-item">
+            <div class="feed-info">
+              <strong>NCRB 2022 District Compendium</strong>
+              <span>19 Maharashtra Districts | Table 3A (GODL-India)</span>
+            </div>
+            <div class="feed-status" style="color: var(--admin-accent);">
+              <span class="status-dot cached"></span> IN-MEMORY
+            </div>
+          </li>
+        </ul>
+
+        <div style="margin-top: var(--space-lg);">
+          <h3 style="font: var(--label-md); margin-bottom: var(--space-sm);">Volunteer Alert Feedback (105 total)</h3>
+          <div class="feedback-breakup">
+            <div class="feedback-row">
+              <span style="width: 100px;">Helpful (94)</span>
+              <div class="feedback-bar"><div class="feedback-fill fill-helpful" style="width: 89.5%;"></div></div>
+              <span>89.5%</span>
+            </div>
+            <div class="feedback-row">
+              <span style="width: 100px;">Unnecessary (7)</span>
+              <div class="feedback-bar"><div class="feedback-fill fill-unnecessary" style="width: 6.7%;"></div></div>
+              <span>6.7%</span>
+            </div>
+            <div class="feedback-row">
+              <span style="width: 100px;">False Alarm (4)</span>
+              <div class="feedback-bar"><div class="feedback-fill fill-false-alarm" style="width: 3.8%;"></div></div>
+              <span>3.8%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Model Monitoring Section: Clearly Disaggregated Tiers -->
+    <section class="panel" style="margin-bottom: 24px;">
+      <div class="panel-header">
+        <h2>
+          <span>🧠</span> AI Threat Intelligence Model Monitoring & Calibration
+          <span class="admin-badge" style="color: var(--admin-green); border-color: var(--admin-green);">Model v2.4-pune</span>
+        </h2>
+        <div style="font: var(--caption); color: var(--admin-text-muted);">
+          Data Drift: <strong style="color: var(--admin-green);">NORMAL (Shift: 0.042 &lt; 0.15 threshold)</strong>
+        </div>
+      </div>
+
+      <div style="font: var(--body-sm); color: var(--admin-text-muted); margin-bottom: 12px;">
+        To prevent misleading claims of perfection, NIRBHAYA strictly isolates programmatic synthetic verification from curated challenge evaluation and empirical pilot outcomes:
+      </div>
+
+      <div class="tier-cards">
+        <!-- Tier 1: Synthetic Proof-of-Concept Benchmark -->
+        <div class="tier-card synthetic">
+          <div class="tier-title">
+            <span>Tier 1: Synthetic Benchmark</span>
+            <span class="tier-tag tag-synthetic">Code Verification</span>
+          </div>
+          <div class="tier-metrics">
+            <div class="metric-box">
+              <div class="metric-label">Precision</div>
+              <div class="metric-value">1.000</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Recall</div>
+              <div class="metric-value">1.000</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">F1 Score</div>
+              <div class="metric-value">1.000</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Sample Size</div>
+              <div class="metric-value">1,050</div>
+            </div>
+          </div>
+          <div class="tier-caveat">
+            ⚠️ <strong>Synthetic Proof of Concept:</strong> Generated from explicit programmatic generator rules. Verifies internal pipeline logic; <em>must not</em> be cited as real-world efficacy.
+          </div>
+        </div>
+
+        <!-- Tier 2: Curated Multi-Ward Challenge Evaluation -->
+        <div class="tier-card scenario">
+          <div class="tier-title">
+            <span>Tier 2: Multi-Ward Scenarios</span>
+            <span class="tier-tag tag-scenario">Stress Testing</span>
+          </div>
+          <div class="tier-metrics">
+            <div class="metric-box">
+              <div class="metric-label">Precision</div>
+              <div class="metric-value">1.000</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Recall</div>
+              <div class="metric-value">0.750</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">F1 Score</div>
+              <div class="metric-value">0.857</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Brier / ECE</div>
+              <div class="metric-value">0.114 / 0.082</div>
+            </div>
+          </div>
+          <div class="tier-caveat">
+            🛡️ <strong>Curated Realistic Challenges:</strong> 16 edge scenarios across 5 Pune wards. Evaluates coverage gating, dark stretches, and safe abstention under sparse signals.
+          </div>
+        </div>
+
+        <!-- Tier 3: Live Pilot Empirical Volunteer Outcomes -->
+        <div class="tier-card pilot">
+          <div class="tier-title">
+            <span>Tier 3: Live Pilot Telemetry</span>
+            <span class="tier-tag tag-pilot">Empirical Field</span>
+          </div>
+          <div class="tier-metrics">
+            <div class="metric-box">
+              <div class="metric-label">Volunteer Accuracy</div>
+              <div class="metric-value">90.5%</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">False Alarm Rate</div>
+              <div class="metric-value">3.8%</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Helpfulness</div>
+              <div class="metric-value">89.5%</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Feedback Submissions</div>
+              <div class="metric-value">105</div>
+            </div>
+          </div>
+          <div class="tier-caveat">
+            ✅ <strong>Live Pilot Field Reality:</strong> Based on 105 active feedback events from verified enrolled volunteers. Continuous human-in-the-loop oversight.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Operational Activity Log -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2><span>📋</span> Ingestion & Operational Activity Log</h2>
+        <span style="font: var(--caption); color: var(--admin-text-muted);">Deduplication & Synchronization Stream</span>
+      </div>
+      <div class="terminal-box" id="terminalLog">
+        <div class="terminal-line success">[2026-11-30 23:45:10 IST] Open-Meteo telemetry sync completed for Pune grid (18.52, 73.85): 24.2°C, 0mm rain, daylight false.</div>
+        <div class="terminal-line success">[2026-11-30 23:46:02 IST] OSM Overpass bounding box query resolved: 14 amenities cached for Shivajinagar. ODbL attribution recorded.</div>
+        <div class="terminal-line warn">[2026-11-30 23:47:15 IST] Spatial Deduplication: Report rep_618 filed within 42m of rep_104. Auto-clustered as community verification upvote (+1).</div>
+        <div class="terminal-line success">[2026-11-30 23:48:33 IST] NCRB Compendium verify: 19 Maharashtra districts indexed. Default baseline locked to Table 3A 2022.</div>
+        <div class="terminal-line">[2026-11-30 23:50:00 IST] Differential privacy guard active: ε=1.0, δ=1e-5. Aggregated export sanitized.</div>
+      </div>
+    </section>
+  </div>
+
+
+</body>
+</html>

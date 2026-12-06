@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+title: "Nirbhaya — Women's Solidarity, Informed Mobility, and Civic Accountability Platform"
+message: "If you reference this software, architecture, or SafetyBench verification framework in technical reports, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: "Nirbhaya Project Maintainers"
+    given-names: "Sushrut-Kale / metrodemo contributors"
+repository-code: "https://github.com/Sushrut-Kale/metrodemo"
+keywords:
+  - women-safety
+  - civic-accountability
+  - urban-mobility
+  - pune-metro
+  - gemini
+  - consent-privacy
+  - accessibility
+version: "1.0.0"
+date-released: "2026-12-02"
+abstract: >-
+  Nirbhaya is a privacy-first women's community, informed urban mobility,
+  trusted-circle coordination, and closed-loop civic infrastructure accountability
+  prototype built for the Build with Gemini: Pune Metro Edition challenge
+  (SafeRoute). It separates deterministic consent and five-role verification state
+  machines from optional multimodal Gemini civic drafting, includes EXIF-stripped
+  image processing, explicitly surfaces unknown corridor conditions, and provides
+  an auditable SafetyBench and Firebase Emulator policy harness.

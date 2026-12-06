@@ -1,0 +1,56 @@
+.site-atmosphere { position: relative; isolation: isolate; }
+.site-atmosphere-content { position: relative; }
+.site-glass-bar {
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  backdrop-filter: blur(16px) saturate(1.2);
+}
+.landing-aurora {
+  --aurora-purple: rgb(232 121 249);
+  --aurora-blue: rgb(96 165 250);
+  --aurora-green: rgb(94 234 212);
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  container-type: inline-size;
+  opacity: .30;
+  mask-image:
+    linear-gradient(to bottom, #000 35%, transparent 100%),
+    linear-gradient(to right, transparent, #000 12%);
+  mask-composite: intersect;
+}
+.landing-aurora-band {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: clamp(8rem, 22cqw, 18rem);
+  animation-name: landing-aurora-slide;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.landing-aurora[data-paused="true"] .landing-aurora-band { animation-play-state: paused; }
+.dark .landing-aurora { opacity: .22; }
+@keyframes landing-aurora-slide {
+  from { transform: translateX(calc(100cqw + 8rem)) skewX(-10deg); }
+  to { transform: translateX(calc(-25cqw - 13rem)) skewX(-10deg); }
+}
+.landing-aurora-control {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.landing-aurora-control:hover { color: var(--secondary); }
+@media (prefers-reduced-motion: reduce) {
+  .landing-aurora-band {
+    left: var(--band-position);
+    animation: none;
+    transform: translateX(-50%) skewX(-10deg);
+  }
+  .landing-aurora-band:not(:nth-child(4n + 1)) { display: none; }
+  .landing-aurora-control { display: none; }
+}

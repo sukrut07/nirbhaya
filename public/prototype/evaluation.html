@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nirbhaya · Evaluation</title>
+  <meta name="description" content="Inspect the Nirbhaya prototype, its architecture, verification results and limitations.">
+  <link rel="describedby" href="/llms.txt" type="text/plain">
+  <link rel="icon" href="/prototype-assets/emblem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/prototype-assets/prototype.css">
+  <script src="/prototype-assets/evaluation.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="wordmark" href="/dashboard"><img src="/prototype-assets/emblem.svg" alt="" width="24" height="24"> NIRBHAYA</a>
+    <nav aria-label="Main navigation"><a href="/dashboard">Try the sandbox</a><a href="#features">Features</a></nav>
+  </header>
+  <main id="main">
+    <div class="hero evidence-hero">
+      <div class="hero-copy"><p class="eyebrow">Nirbhaya engineering</p><h1>Project<br> evidence.</h1><p>Inspect the implementation, test results and limits of the Pune mobility prototype.</p><a class="button primary" href="/dashboard">Open the sandbox</a></div>
+      <img class="hero-art" src="/prototype-assets/pune-walk.webp" alt="" width="720" height="640" fetchpriority="high">
+    </div>
+    <section aria-labelledby="results-title">
+      <div class="section-heading"><div><h2 id="results-title">Verification</h2><p id="release">Loading release evidence…</p></div></div>
+      <div class="routes" id="metrics" aria-live="polite"></div>
+      <p id="test-details" class="muted evidence-detail"></p>
+    </section>
+    <section aria-labelledby="features-title" id="features">
+      <div class="section-heading"><div><h2 id="features-title">Feature register</h2><p id="feature-count">Loading registered features…</p></div>
+        <label>Status<select id="filter"><option value="all">All statuses</option><option value="implemented">Implemented</option><option value="verified">Verified</option><option value="partial">Partial</option><option value="sandbox">Sandbox</option><option value="planned">Planned</option><option value="approval_required">Approval required</option><option value="blocked_configuration">Missing configuration</option></select></label>
+      </div>
+      <div id="feature-list" class="feature-list" aria-live="polite"></div>
+    </section>
+    <section class="panel" aria-labelledby="docs-title"><h2 id="docs-title">Project documentation</h2>
+      <ul class="documentation">
+        <li><a href="/evidence-summary.md">Evaluation brief</a></li>
+        <li><a href="/evidence/judging.md">Judging alignment</a></li>
+        <li><a href="/evidence/architecture.md">Architecture and data flow</a></li>
+        <li><a href="/evidence/openapi.json">Sandbox API contract</a></li>
+        <li><a href="/evidence/demo.md">Reproducible demo</a></li>
+        <li><a href="/evidence/evaluation.md">Gemini and SafetyBench methodology</a></li>
+        <li><a href="/evidence/safetybench.jsonl">SafetyBench cases</a></li>
+        <li><a href="/evidence/gemini-results.json">Gemini provider run</a></li>
+        <li><a href="/evidence/security.md">Security and privacy</a></li>
+        <li><a href="/evidence/limitations.md">Known limitations</a></li>
+        <li><a href="/evidence/features.json">Feature registry (JSON)</a></li>
+        <li><a href="/evidence/evaluation.json">Evaluation results (JSON)</a></li>
+        <li><a href="/evidence/project.json">Project manifest (JSON)</a></li>
+      </ul>
+      <p id="source-link"></p>
+    </section>
+  </main>
+  <footer><a href="/dashboard">Nirbhaya sandbox</a><span>Pune, India</span></footer>
+</body>
+</html>

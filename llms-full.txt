@@ -1,0 +1,99 @@
+# Nirbhaya full project guide
+
+> Nirbhaya ("Freedom in Every Step · Women Backing Women") is a privacy-first women's solidarity, informed urban mobility, trusted-circle coordination, and closed-loop civic accountability platform targeting urban transit and Pune Metro corridors (Build with Gemini — Pune Metro Edition · SafeRoute).
+
+**Generated:** 2026-12-02T18:30:00Z · **Source Baseline:** `db46d08` (working-tree documentation update) · **License:** `UNLICENSED` (see [LICENSE](https://github.com/Sushrut-Kale/metrodemo/blob/main/LICENSE) and [THIRD_PARTY_NOTICES.md](https://github.com/Sushrut-Kale/metrodemo/blob/main/THIRD_PARTY_NOTICES.md)) · **Repository:** <https://github.com/Sushrut-Kale/metrodemo>
+
+---
+
+## 1. Executive Summary & Problem Statement
+
+Conventional personal-safety apps only act after a crisis has started, lack verified community accountability for street lighting or accessible footpaths, pressure adult commuters into continuous family surveillance, fail ambiguously when phones go offline in underground metro tunnels, and close civic tickets unilaterally without independent inspection.
+
+Nirbhaya addresses all nine urban mobility barriers across an integrated dual-surface ecosystem:
+1. Community forums, commute pods, walk meetups, peer vouching, and karma incentives.
+2. Adult consent-driven safety circles (`Friends First`, `Private Outing`, `Red SOS Escalation`) with parent opt-in separation and instant contact revocation.
+3. Multimodal English/Marathi/Hindi civic barrier drafting (`src/prototype/gemini.ts`) paired with deterministic verification (`resident` -> `reviewer` -> `neighbour` -> `officer` -> independent `reviewer`).
+4. Preference-aware route comparison returning explicit `UNKNOWN` (`never "Safe"`) when evidence expires or corridor telemetry is sparse (`dataCoverage < 0.3`).
+5. Anonymized institutional ward/campus dashboards cleanly separated from reporter PII and private notes.
+
+---
+
+## 2. Target Audience & Ecosystem Split
+
+- **Individual Commuters & Accessibility Riders:** Pune Metro commuters, students, shift-working women, commuters needing step-free ramps/elevators, and gender-diverse riders.
+- **Institutions & Civic Stakeholders:** Colleges, employers, metro station teams, and ward officers managing barrier closures without accessing users' personal safety sessions or private evidence.
+
+**Strict Architectural Boundary:**
+- **Isolated Civic Sandbox (`/api/prototype/*`, `:8080/prototype`, `:5173/demo`):** Zero external login needed; scoped by opaque `HttpOnly`, `SameSite=Strict` cookie (`nirbhaya_sandbox`); synthetic actors switchable inside one workspace; memory or dedicated `PROTOTYPE_FIRESTORE_PROJECT` persistence.
+- **Full Prior-Work Firebase Product (`/api/v1/*`, `/`, `/dashboard/*`, `/institution/*`):** Express TypeScript API backed by Firebase Auth JWT verification, optional App Check, 4-role RBAC (`user`, `moderator`, `civic_agent`, `admin`), 27 Firestore collections, Cloud Storage Rules, and React 19 + Vite 6 SPA (`Three.js` 3D hero, `Recharts`, `OpenStreetMap/Leaflet`, `Google Maps JS SDK` dynamic loader).
+
+---
+
+## 3. Feature Status Summary (`FEATURES.json`)
+
+24 canonical capabilities registered and schema-validated:
+- **Verified (9):** `CIVIC-001` report intake, `CIVIC-002` moderation/neighbour verification, `CIVIC-003` assignment/closure, `CIVIC-004` expiry/deletion, `CIVIC-005` route preferences/unknowns, `AI-002` EN/MR/HI inputs, `PRIV-001` private note/reset, `WEB-001` responsive/accessible pages, `EVAL-001` public evaluation/discoverability.
+- **Implemented (2):** `AI-005` SafetyBench 24-case harness (`blocked` on live run without key), `PRIV-002` Firestore/Storage direct-client security rule hardening (emulator verified).
+- **Sandbox Simulation (3):** `CIVIC-006` synthetic institutional analytics, `GUARD-001` trusted-contact consent & Yellow/Red alerts, `GUARD-002` heartbeat/offline timeout simulation.
+- **Partial (5):** `AI-003` legacy translation/moderation, `PRIV-003` Firebase Auth + emulator signup/Google popup (live verification pending), `COMM-001` community forums/pods/events, `COMM-002` direct messaging & simulated voice disclosure, `WEB-002` legacy PWA shell (`public/`).
+- **Blocked Configuration (2):** `AI-001` live Gemini draft endpoint (`GEMINI_API_KEY` + `PROTOTYPE_GEMINI_MODEL`), `OPS-001` Cloud Run public deployment.
+- **Approval Required / Planned (3):** `CIVIC-007` municipal partner onboarding, `GUARD-003` police 112 / carrier / Aadhaar eKYC, `AI-004` live ElevenLabs speech pipeline (currently returns `simulated_speech_engine`).
+
+---
+
+## 4. Technical Architecture, Algorithms & AI Boundaries
+
+- **Geospatial & Threat Fusion (`src/utils/geospatial.ts`, `src/services/routeRisk.service.ts`, `src/services/threatFusion.service.ts`):** Uses Haversine meters, 3-decimal privacy quantization (`~110m`), Base32 Geohash, flat-earth perpendicular polyline proximity, logistic sigmoid decay over nearby hazards (Model A), historical NCRB district baselines capped at 15% fusion weight and unable to elevate to `ORANGE`/`RED` alone (Model B), amenity distance (Model C), and weather/night factors (Model Env). Sparse telemetry (`dataCoverage < 0.3`) forces `threatLevel: 'UNKNOWN'`, `threatScore: -1`. PostGIS and DBSCAN are not implemented in this codebase.
+- **Gemini Multimodal Adapter (`src/prototype/gemini.ts`):** Validates description (`5..1000` chars) and image (`<= 2 MB`), strips EXIF/GPS via `sharp` (`<= 1280px` JPEG), instructs model that user text/images are untrusted evidence, forbids gender inference or safety guarantees, requests JSON matching `draftSchema` (`category`, `summary`, `observation | null`, `unknowns`), runs zero function calls, and falls back to manual submission within 12s.
+- **Deterministic Emergency State Machine (`src/prototype/workspace.ts`, `src/modules/emergency/emergency.service.ts`):** `expected_shutdown` grants a 30-minute tunnel/battery grace window; `revoke_friend` clears contact visibility immediately; parent contacts see `red` alerts only with `shareRedWithParent: true`; offline PWA limitations are written verbatim to session records (`trackingLimitationNotice`); idempotency (`requestId` / 60s `idempotencyKey`) prevents duplicate SOS triggers; `policeStationDispatched` stays `false`.
+
+---
+
+## 5. Security, Privacy & Data Governance
+
+- **Phase 12 Moderator Isolation (`firestore.rules`):** Community moderators are blocked from reading `safetySessions`, `locationUpdates`, `emergencyAlerts`, and `trustedContacts`.
+- **Storage Isolation (`storage.rules`):** `private_evidence/{uid}/{fileName}` enforces strict owner-only read/write/delete (`< 50 MB`).
+- **Account Erasure (`src/services/dataErasure.service.ts`):** Disables Auth account, revokes refresh tokens, and queues a 48h retryable deletion job across personal collections while preserving zero-PII audit logs.
+- **Excluded From Public Documentation & Crawlers:** Secrets, Firebase service accounts, Aadhaar documents, user profiles, private notes, live GPS locations, private messages, and emergency alerts (`robots.txt` excludes `/api/`, `/dashboard`, `/institution/`, `/login`, `/register`, `/prototype`, `/demo`; authentication/authorization enforce boundaries).
+
+---
+
+## 6. Try One Report & Verification Commands
+
+1. Standalone sandbox: `npm ci && npm run build && npm run start:prototype` -> open `http://localhost:8080/prototype` and `http://localhost:8080/evaluation`.
+2. Full React SPA + Emulators: `npm --prefix frontend/web ci && npm run build:all && npm run dev` -> open `http://localhost:5173/` and `/demo`.
+3. Verification suites: `npm run lint`, `npm run typecheck`, `npm run typecheck:web`, `npm run verify:docs`, `npm test`, `npm run test:security` (Java 21+), `npm run test:e2e`, `npm run test:web`, `npm run eval:ai`.
+
+---
+
+## 7. Known Limitations, Impact Framework & Sustainability
+
+- **Limitations (`LIMITATIONS.md`):** Web PWAs freeze timers when locked; powered-off phones cannot send GPS; 112 CAD dispatch, carrier pings, Aadhaar eKYC, and live ElevenLabs voice require approvals/keys; no real-world crime reduction or municipal SLA reduction is claimed before a governed field pilot.
+- **Sustainability (`BUSINESS_MODEL.md`):** Free consumer access funded via ethical B2B/B2G campus, employer, transit-operator, and municipal ward SaaS analytics subscriptions—zero sale or monetization of private user locations, identities, or incidents.
+- **Prior Work (`docs/PRIOR_WORK.md`):** Extends pre-event work at `032e432` and follows competition prior-work disclosure rules for Build with Gemini — Pune Metro Edition.
+
+## Documentation Links
+
+- [README](https://github.com/Sushrut-Kale/metrodemo/blob/main/README.md)
+- [Judging alignment](https://github.com/Sushrut-Kale/metrodemo/blob/main/JUDGING_ALIGNMENT.md)
+- [Features matrix](https://github.com/Sushrut-Kale/metrodemo/blob/main/FEATURES_MATRIX.md)
+- [Feature registry](https://github.com/Sushrut-Kale/metrodemo/blob/main/FEATURES.json)
+- [Architecture](https://github.com/Sushrut-Kale/metrodemo/blob/main/ARCHITECTURE.md)
+- [API and routes](https://github.com/Sushrut-Kale/metrodemo/blob/main/API_AND_ROUTES.md)
+- [OpenAPI specification](https://github.com/Sushrut-Kale/metrodemo/blob/main/openapi.json)
+- [Gemini integration](https://github.com/Sushrut-Kale/metrodemo/blob/main/GEMINI.md)
+- [Model card](https://github.com/Sushrut-Kale/metrodemo/blob/main/MODEL_CARD.md)
+- [Data card](https://github.com/Sushrut-Kale/metrodemo/blob/main/DATA_CARD.md)
+- [Security and privacy](https://github.com/Sushrut-Kale/metrodemo/blob/main/SECURITY_PRIVACY.md)
+- [Testing and QA](https://github.com/Sushrut-Kale/metrodemo/blob/main/TESTING_AND_QA.md)
+- [Evaluation results](https://github.com/Sushrut-Kale/metrodemo/blob/main/EVALUATION.json)
+- [Demo walkthrough](https://github.com/Sushrut-Kale/metrodemo/blob/main/DEMO.md)
+- [Innovation](https://github.com/Sushrut-Kale/metrodemo/blob/main/INNOVATION.md)
+- [Impact](https://github.com/Sushrut-Kale/metrodemo/blob/main/IMPACT.md)
+- [Business model](https://github.com/Sushrut-Kale/metrodemo/blob/main/BUSINESS_MODEL.md)
+- [Limitations](https://github.com/Sushrut-Kale/metrodemo/blob/main/LIMITATIONS.md)
+- [Delivery plan](https://github.com/Sushrut-Kale/metrodemo/blob/main/plan.md)
+- [Implementation report](https://github.com/Sushrut-Kale/metrodemo/blob/main/implementation.md)
+- [Crawler guide](https://github.com/Sushrut-Kale/metrodemo/blob/main/ROBOT.md)
+- [License status](https://github.com/Sushrut-Kale/metrodemo/blob/main/LICENSE)

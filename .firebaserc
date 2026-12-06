@@ -1,0 +1,33 @@
+{
+  "projects": {
+    "default": "nirbhaya-safety-staging",
+    "staging": "nirbhaya-safety-staging",
+    "production": "nirbhaya-safety-prod"
+  },
+  "targets": {
+    "nirbhaya-safety-staging": {
+      "hosting": {
+        "pwa": [
+          "nirbhaya-staging"
+        ]
+      },
+      "storage": {
+        "evidence": [
+          "nirbhaya-safety-staging.appspot.com"
+        ]
+      }
+    },
+    "nirbhaya-safety-prod": {
+      "hosting": {
+        "pwa": [
+          "nirbhaya-app"
+        ]
+      },
+      "storage": {
+        "evidence": [
+          "nirbhaya-safety-prod.appspot.com"
+        ]
+      }
+    }
+  }
+}

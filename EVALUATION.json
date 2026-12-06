@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-02T18:29:00.462Z",
+  "baseCommit": "db46d08a2f5362b0df57508f5d09153ddfedf738",
+  "workingTree": "modified",
+  "lockfileSha256": "2408a9c2172f0733aa45bb41d9e71804761c74fb4a24931fdf85f4fb1835cdf3",
+  "results": {
+    "jest": {
+      "status": "passed",
+      "passed": 65,
+      "failed": 0,
+      "skipped": 0,
+      "command": "npm run test:coverage",
+      "artifact": "artifacts/jest.json",
+      "coverage": {
+        "lines": {
+          "total": 3846,
+          "covered": 1878,
+          "skipped": 0,
+          "pct": 48.82
+        },
+        "statements": {
+          "total": 4165,
+          "covered": 1981,
+          "skipped": 0,
+          "pct": 47.56
+        },
+        "functions": {
+          "total": 586,
+          "covered": 241,
+          "skipped": 0,
+          "pct": 41.12
+        },
+        "branches": {
+          "total": 1495,
+          "covered": 516,
+          "skipped": 0,
+          "pct": 34.51
+        },
+        "branchesTrue": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "coverageArtifact": "coverage/coverage-summary.json"
+    },
+    "browser": {
+      "status": "passed",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "command": "npm run test:e2e",
+      "artifact": "artifacts/playwright.json"
+    },
+    "firebasePolicies": {
+      "status": "passed",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "artifact": "artifacts/firebase-policy.log",
+      "command": "npm run test:security"
+    },
+    "gemini": {
+      "status": "blocked",
+      "sampleCount": 0,
+      "reason": "Set GEMINI_API_KEY and PROTOTYPE_GEMINI_MODEL to run the live benchmark.",
+      "dataset": "SafetyBench civic draft v1",
+      "datasetSha256": "73ae40bd0ee33965009ef0928893bcca70aca090fa6f976f10498354ea9f2d5c",
+      "metrics": null,
+      "artifact": "evaluation/results/gemini-results.json"
+    },
+    "performance": {
+      "status": "measured",
+      "lab": true,
+      "profile": "Lighthouse default mobile",
+      "pages": {
+        "prototype": {
+          "lighthouseVersion": "13.6.0",
+          "performanceScore": 0.99,
+          "accessibilityScore": 1,
+          "lcpMs": 2254,
+          "cls": 0.02128700681476055,
+          "totalBlockingTimeMs": 0
+        },
+        "evaluation": {
+          "lighthouseVersion": "13.6.0",
+          "performanceScore": 0.93,
+          "accessibilityScore": 1,
+          "lcpMs": 2252,
+          "cls": 0.1500614462938928,
+          "totalBlockingTimeMs": 0
+        }
+      },
+      "artifact": "artifacts/performance-summary.json"
+    },
+    "fieldPerformance": {
+      "status": "not_run",
+      "reason": "No field measurements are available."
+    },
+    "deployment": {
+      "status": "blocked",
+      "reason": "No Google Cloud deployment was verified."
+    }
+  }
+}
