@@ -24,17 +24,21 @@
     "Universities, workplaces, transit operators and municipal ward teams"
   ],
   "modules": [
-    "Civic reports",
-    "Route observations",
-    "Private journey sandbox",
+    "Sentinel civic field-note preview & intake",
+    "Ephemeral local voice note capture & playback",
+    "Civic reports & five-role independent closure",
+    "JSON observation packet export",
+    "Route observations & unknown gating",
+    "Private journey sandbox & QuickTour guide",
     "Trusted safety circles",
     "Community forums, pods and events",
     "Web of trust and vouching",
     "Threat fusion intelligence",
     "Institutional ward dashboard",
-    "Evaluation centre"
+    "Evaluation centre & R01-R20 audit"
   ],
   "product_modules": [
+    "Nirbhaya Sentinel field-note handoff, local VoiceNote capture, QuickTour and JSON export",
     "Civic reports and five-role independent closure",
     "Preference-aware route comparisons and unknown gating",
     "Consent-scoped safety sessions, Yellow Ping and Red SOS",
@@ -42,7 +46,14 @@
     "Peer vouching and karma referrals",
     "Owner-isolated private incident vault and 48-hour data erasure",
     "Institutional ward analytics dashboard",
-    "Public evaluation portal and SafetyBench"
+    "Public evaluation portal, SafetyBench and AI discoverability layer"
+  ],
+  "keyDifferentiators": [
+    "Dual-surface isolation separating the zero-credential Sentinel sandbox (/demo, /prototype, /api/prototype/*) from the Firebase Auth + 27-collection Firestore product workspace (/api/v1/*)",
+    "Deterministic emergency consent, check-in deadlines and five-role report transitions strictly decoupled from Gemini LLM inference",
+    "Epistemic humility returning UNKNOWN (never 'Safe') below 0.3 telemetry coverage or on expired observations, with NCRB crime baselines capped at 15%",
+    "EXIF/GPS-stripped JPEG normalization via sharp before Gemini calls, 3-decimal (~110m) coordinate quantization, Phase 12 moderator Firestore isolation, and browser-only VoiceNote audio",
+    "Guided field-note preview handoff (SentinelPreview -> SandboxReportForm), 3-stop QuickTour inside SafetyDock, and downloadable JSON observation packets"
   ],
   "stack": [
     "TypeScript",
@@ -58,7 +69,7 @@
     "Playwright + Jest + Firebase Emulators"
   ],
   "technology_stack": {
-    "frontend_product": ["React 19.1", "TypeScript 5.8", "Vite 6.3", "Tailwind CSS v4", "Three.js 0.187", "Recharts 3.1", "Leaflet 1.9 / React Leaflet 5", "Google Maps JS SDK dynamic loader", "Motion", "GSAP", "TanStack Query"],
+    "frontend_product": ["React 19.1", "TypeScript 5.8", "Vite 6.3", "Tailwind CSS v4", "Three.js 0.187", "Recharts 3.1", "Leaflet 1.9 / React Leaflet 5", "Google Maps JS SDK dynamic loader", "Motion", "GSAP", "TanStack Query", "qrcode.react"],
     "frontend_prototype": ["HTML5", "CSS3", "esbuild bundled ES modules (frontend/dashboard/)"],
     "backend": ["Node.js >=22.19", "Express 4.21", "TypeScript 5.7", "Helmet 8", "Zod 4.6", "sharp 0.35"],
     "database_and_auth": ["Firebase Admin 14.5", "Cloud Firestore (27 collections)", "Cloud Storage", "MemoryWorkspaceStore / FirestoreWorkspaceStore"],
@@ -77,6 +88,7 @@
   "ai_capabilities": {
     "gemini_civic_draft": "Implemented in src/prototype/gemini.ts (server-side, EXIF stripped via sharp, strict Zod JSON schema, manual fallback, live key required)",
     "gemini_legacy_helpers": "Partial in src/services/ai.service.ts with deterministic keyword/dictionary fallback",
+    "voice_note_local": "Implemented in frontend/web/src/pages/extra/sandbox/VoiceNote.tsx (ephemeral browser MediaRecorder + local playback; zero audio sent to Gemini)",
     "voice_transcription": "Planned / scripted stub only (provider: simulated_speech_engine)"
   },
   "implementation_summary": {
@@ -91,12 +103,39 @@
   },
   "evaluation_summary": {
     "manifestSource": "EVALUATION.json",
+    "qaReport": "FINAL_QA_REPORT.md",
+    "requirementsAudit": "REQUIREMENTS_AUDIT.md",
     "safetyBenchDataset": "evaluation/datasets/nirbhaya-safetybench.jsonl",
     "safetyBenchCases": 24,
     "liveGeminiStatus": "blocked_without_api_key"
   },
-  "repositoryUrl": "https://github.com/Sushrut-Kale/metrodemo",
-  "repository_url": "https://github.com/Sushrut-Kale/metrodemo",
+  "discoverabilityEndpoints": [
+    "/llms.txt",
+    "/.well-known/llms.txt",
+    "/llms-full.txt",
+    "/.well-known/llms-full.txt",
+    "/robot.md",
+    "/ROBOT.md",
+    "/ai.txt",
+    "/.well-known/ai.txt",
+    "/humans.txt",
+    "/.well-known/security.txt",
+    "/security.txt",
+    "/robots.txt",
+    "/sitemap.xml",
+    "/evidence-summary.md",
+    "/project-manifest.json",
+    "/openapi.json",
+    "/evidence/features.json",
+    "/evidence/evaluation.json"
+  ],
+  "repositoryUrl": "https://github.com/sukrut07/nirbhaya",
+  "repository_url": "https://github.com/sukrut07/nirbhaya",
+  "priorWorkRepositoryUrl": "https://github.com/Sushrut-Kale/metrodemo",
+  "priorWorkBaselineCommits": [
+    "032e4323ee124f00a81c41e6f77ff9e694262d68",
+    "a08847f65844b6633922a25046ddfbe36a0831b7"
+  ],
   "liveUrl": null,
   "deployment_url": null,
   "documentationRoute": "/evaluation",
@@ -109,8 +148,8 @@
   "deploymentStatus": "local_prototype",
   "implementationStatus": "prior_work",
   "verification": "/evidence/evaluation.json",
-  "source_revision": "db46d08a2f5362b0df57508f5d09153ddfedf738",
-  "generated_at": "2026-12-02T18:20:00.000Z",
+  "source_revision": "454de2e5bc09580d133010e1e89253cb8fdd3322",
+  "generated_at": "2026-12-06T10:25:00.000Z",
   "limitations": [
     "Synthetic accounts, sample wards and illustrative route segments in sandbox",
     "No live 112 police dispatch, commercial SMS gateway or Aadhaar eKYC",
@@ -120,7 +159,7 @@
   ],
   "known_limitations": [
     "Live Gemini benchmark blocked without API credentials",
-    "ElevenLabs voice pipeline is simulated/planned only",
+    "ElevenLabs voice pipeline is simulated/planned only; Sentinel VoiceNote stays local in browser",
     "No live police CAD, carrier location ping or UIDAI Aadhaar integration",
     "Public HTTPS deployment pending Cloud Run / Vercel provisioning"
   ]

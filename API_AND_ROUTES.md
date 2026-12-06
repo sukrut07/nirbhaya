@@ -103,12 +103,15 @@ Base path: `/api/v1`. Protected endpoints verify Firebase Auth ID tokens (`Autho
 ## 4. Public Discoverability Endpoints
 
 Exposed statically in [frontend/web/discoverability.ts](frontend/web/discoverability.ts) and dynamically in [src/prototype/routes.ts](src/prototype/routes.ts):
-- `GET /llms.txt` (`text/plain; charset=utf-8`): Concise LLM-readable documentation index.
-- `GET /llms-full.txt` (`text/plain; charset=utf-8`): Consolidated project reference.
+- `GET /llms.txt` and `GET /.well-known/llms.txt` (`text/plain; charset=utf-8`): Concise LLM-readable documentation index and differentiators.
+- `GET /llms-full.txt` and `GET /.well-known/llms-full.txt` (`text/plain; charset=utf-8`): Consolidated single-file project reference.
+- `GET /robot.md` and `GET /ROBOT.md` (`text/plain; charset=utf-8`): Factual crawler navigation guide (`ROBOT.md`).
+- `GET /ai.txt` and `GET /.well-known/ai.txt` (`text/plain; charset=utf-8`): AI evaluator allowances, non-inference policies, and protected route exclusions (`ai.txt`).
+- `GET /humans.txt` (`text/plain; charset=utf-8`): Maintainers, prior-work attribution, AI-assistance disclosure, stack, and standards (`humans.txt`).
+- `GET /.well-known/security.txt` and `GET /security.txt` (`text/plain; charset=utf-8`): RFC 9116 security contact and policy metadata.
 - `GET /robots.txt` (`text/plain; charset=utf-8`): Cooperative crawler rules excluding `/api/`, `/dashboard`, `/institution/`, `/login`, `/register`, `/prototype`, `/demo`.
-- `GET /robot.md` (`text/plain; charset=utf-8`): Factual crawler navigation guide (`ROBOT.md`).
 - `GET /evidence-summary.md` (`text/plain; charset=utf-8`): Evaluation walkthrough brief.
-- `GET /project-manifest.json` (`application/json`) & `GET /openapi.json` (`application/json`): Machine-readable manifest and API specification (`frontend/web/discoverability.ts` & sandbox `/evidence/*`).
+- `GET /project-manifest.json`, `GET /openapi.json`, `GET /evidence/features.json`, `GET /evidence/evaluation.json`, and `GET /evidence/project.json` (`application/json`): Machine-readable manifest, OpenAPI contract, and recorded evaluation data (`frontend/web/discoverability.ts` & sandbox `/evidence/*`).
 - `GET /sitemap.xml` (`application/xml` on public origin when `VITE_PUBLIC_SITE_URL` / `PUBLIC_BASE_URL` is configured; returns HTTP 404 unconfigured notice on unconfigured standalone server).
 
 ---

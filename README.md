@@ -76,7 +76,7 @@ All core architectural, compliance, AI, feature-traceability, and verification f
 | **QA & Evidence** | [TESTING_AND_QA.md](TESTING_AND_QA.md) · [EVALUATION.json](EVALUATION.json) | Reproducible Jest, Playwright, Axe, Lighthouse, and Firebase Emulator test results |
 | **Implementation & Plan** | [implementation.md](implementation.md) · [plan.md](plan.md) · [DEMO.md](DEMO.md) | Module algorithms, P0–P2 roadmap, and repeatable end-to-end walkthroughs |
 | **Strategy & Impact** | [INNOVATION.md](INNOVATION.md) · [IMPACT.md](IMPACT.md) · [BUSINESS_MODEL.md](BUSINESS_MODEL.md) | Competitor matrix, mathematical KPIs, and privacy-preserving B2C/B2B/B2G sustainability |
-| **AI & Web Discovery** | [ROBOT.md](ROBOT.md) · [llms.txt](llms.txt) · [llms-full.txt](llms-full.txt) · [robots.txt](robots.txt) · [sitemap.xml](sitemap.xml) | Machine-readable indexes, crawler policy, and [PROJECT_MANIFEST.json](PROJECT_MANIFEST.json) |
+| **AI & Web Discovery** | [ROBOT.md](ROBOT.md) · [llms.txt](llms.txt) · [llms-full.txt](llms-full.txt) · [ai.txt](ai.txt) · [humans.txt](humans.txt) · [robots.txt](robots.txt) · [sitemap.xml](sitemap.xml) · [security.txt](.well-known/security.txt) | Machine-readable indexes, AI/crawler policies, provenance, and [PROJECT_MANIFEST.json](PROJECT_MANIFEST.json) |
 | **Governance & Reuse** | [AGENTS.md](AGENTS.md) · [LICENSE](LICENSE) · [CONTRIBUTING.md](CONTRIBUTING.md) · [CHANGELOG.md](CHANGELOG.md) · [CITATION.cff](CITATION.cff) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | Contributor policies, Git discipline, third-party licenses, and repository status |
 
 ---

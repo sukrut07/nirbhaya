@@ -1,0 +1,22 @@
+/* TEAM */
+Project: Nirbhaya ("Freedom in Every Step · Women Backing Women")
+Repository: https://github.com/sukrut07/nirbhaya
+Maintainers: sukrut07, Sushrut-Kale
+Track: Build with Gemini — Pune Metro Edition (SafeRoute — Safer Journeys, Stronger Communities)
+Location: Pune, Maharashtra, India
+
+/* PROVENANCE & PRIOR-WORK DISCLOSURE */
+Origin: Imports prior-work Express/Firebase/PWA baseline (Sushrut-Kale/metrodemo@032e432 and @a08847f)
+Recent-Additions: Nirbhaya Sentinel workspace redesign, SentinelPreview field-note modal, local VoiceNote browser audio capture, QuickTour 3-stop interactive guide, SafetyDock public bar, JSON observation export, R01-R20 requirements audit, unified OpenAPI 3.1 & AI discoverability layer
+AI-Assistance-Disclosure: Co-developed with AI engineering assistance (OpenAI Codex / coding agents) alongside maintainer architecture, review, and local verification (see README.md and CONTRIBUTING.md)
+
+/* ARCHITECTURE & STANDARDS */
+Frontend-Product: React 19, TypeScript 5.8, Vite 6, Tailwind CSS v4, Three.js 0.187, Leaflet + OpenStreetMap, Google Maps JS SDK dynamic loader, Recharts 3.1, Motion, GSAP, Radix UI
+Frontend-Sandbox: Accessible semantic HTML5/CSS3 + esbuild-bundled modular ES (frontend/dashboard/)
+Backend-API: Node.js 22.19+/24+, Express 4, TypeScript 5.7, Zod 4.6, sharp 0.35, Helmet 8 CSP
+Data-Security: Firebase Admin 14.5, Cloud Firestore & Storage Rules (Phase 12 moderator isolation), MemoryWorkspaceStore / transactional FirestoreWorkspaceStore
+AI-and-Models: Gemini Developer API REST (civic-draft-v1, EXIF-stripped JPEG, strict Zod JSON schema) + deterministic ThreatFusionEngine (Models A, B, C, Env); ElevenLabs voice room explicitly labelled simulated/planned
+Languages: English (en), Marathi (mr), Hindi (hi)
+Accessibility: WCAG 2.0 / 2.1 Level A & AA verified via @axe-core/playwright across 320px-1600px viewports
+Machine-Readable-Discovery: llms.txt, llms-full.txt, ROBOT.md (/robot.md), ai.txt, robots.txt, sitemap.xml, PROJECT_MANIFEST.json, FEATURES.json, EVALUATION.json, openapi.json, .well-known/security.txt, Schema.org JSON-LD
+License: UNLICENSED (see LICENSE and THIRD_PARTY_NOTICES.md)

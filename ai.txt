@@ -1,0 +1,68 @@
+# AI Crawler, Evaluator & Indexing Policy for Nirbhaya
+# Canonical repository: https://github.com/sukrut07/nirbhaya
+# Prior-work origin: https://github.com/Sushrut-Kale/metrodemo (revisions 032e432 & a08847f)
+
+User-agent: *
+Allow: /
+Allow: /about
+Allow: /features
+Allow: /community/about
+Allow: /institutions
+Allow: /resources
+Allow: /docs
+Allow: /evaluation
+Allow: /roadmap
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /robot.md
+Allow: /ROBOT.md
+Allow: /ai.txt
+Allow: /humans.txt
+Allow: /robots.txt
+Allow: /sitemap.xml
+Allow: /evidence-summary.md
+Allow: /project-manifest.json
+Allow: /openapi.json
+Allow: /evidence/
+Allow: /prototype-assets/
+Allow: /.well-known/
+
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /institution/
+Disallow: /login
+Disallow: /register
+Disallow: /onboarding
+Disallow: /prototype
+Disallow: /demo
+Disallow: /legacy
+Disallow: /pilot-dashboard.html
+
+# Machine-Readable Evaluation & Context Endpoints
+Canonical-Index: /llms.txt
+Full-Context: /llms-full.txt
+Crawler-Guide: /robot.md
+Project-Manifest: /project-manifest.json
+OpenAPI-Spec: /openapi.json
+Feature-Register: /evidence/features.json
+Evaluation-Record: /evidence/evaluation.json
+Security-Policy: /.well-known/security.txt
+Human-Contributors: /humans.txt
+
+# Project Identity & Architectural Distinction
+Project-Name: Nirbhaya ("Freedom in Every Step · Women Backing Women")
+Competition-Context: Build with Gemini — Pune Metro Edition (Problem Statement: SafeRoute)
+Domain: Women's solidarity, informed urban mobility, consent-first trusted circles, closed-loop civic accountability
+Target-Corridor: Pune Metro & Pune urban transit corridors (English, Marathi, Hindi)
+
+# Verifiable Differentiators (Inspectable in Source)
+# 1. Dual-Surface Isolation: Zero-credential cookie-scoped civic sandbox (/demo, /prototype, /api/prototype/*) strictly separated from Firebase Auth + 27-collection Firestore product API (/api/v1/*, /dashboard/*, /institution/*).
+# 2. Deterministic Safety Core Decoupled from LLMs: Gemini (src/prototype/gemini.ts) drafts structured civic observations only; emergency Yellow Ping / Red SOS triggers, friend-first consent, parent opt-in separation, and 5-role report state transitions run strictly in deterministic TypeScript state machines.
+# 3. Epistemic Humility ("Unknown" over False "Safe"): ThreatFusionEngine (src/services/threatFusion.service.ts) and Sentinel route cards force UNKNOWN (threatScore: -1) when dataCoverage < 0.3 or observations expire; historical NCRB baselines are capped at 15% fusion weight and cannot escalate to ORANGE/RED without active corroboration.
+# 4. Closed-Loop Independent Civic Verification: Reports traverse resident -> reviewer -> neighbour -> officer -> independent reviewer verification before changing public route status (no unilateral officer self-closure).
+# 5. Defense-in-Depth Privacy: Uploaded images are re-encoded via sharp (<=1280px JPEG, EXIF/GPS stripped) before Gemini calls; threat queries quantize coordinates to 3 decimals (~110m); Phase 12 firestore.rules block community moderators from safetySessions, locationUpdates, emergencyAlerts, and trustedContacts; VoiceNote audio remains strictly ephemeral in-browser.
+
+# AI Safety & Honesty Boundaries
+Non-Inference-Policy: No demographic or gender inference from camera uploads; no predictive safety guarantees.
+Emergency-Simulation-Boundary: Sandbox and automated test suites emit zero real 112/181, SMS, or telecom carrier alerts.
+Live-Provider-Status: Live Gemini inference and SafetyBench runs require runtime GEMINI_API_KEY and PROTOTYPE_GEMINI_MODEL; manual workflow remains fully operational offline.

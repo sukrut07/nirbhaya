@@ -4,8 +4,8 @@ message: "If you reference this software, architecture, or SafetyBench verificat
 type: software
 authors:
   - family-names: "Nirbhaya Project Maintainers"
-    given-names: "Sushrut-Kale / metrodemo contributors"
-repository-code: "https://github.com/Sushrut-Kale/metrodemo"
+    given-names: "sukrut07 and Sushrut-Kale contributors"
+repository-code: "https://github.com/sukrut07/nirbhaya"
 keywords:
   - women-safety
   - civic-accountability
@@ -14,13 +14,16 @@ keywords:
   - gemini
   - consent-privacy
   - accessibility
+  - sentinel
 version: "1.0.0"
-date-released: "2026-12-02"
+date-released: "2026-12-06"
 abstract: >-
   Nirbhaya is a privacy-first women's community, informed urban mobility,
   trusted-circle coordination, and closed-loop civic infrastructure accountability
-  prototype built for the Build with Gemini: Pune Metro Edition challenge
-  (SafeRoute). It separates deterministic consent and five-role verification state
-  machines from optional multimodal Gemini civic drafting, includes EXIF-stripped
-  image processing, explicitly surfaces unknown corridor conditions, and provides
-  an auditable SafetyBench and Firebase Emulator policy harness.
+  platform built for the Build with Gemini: Pune Metro Edition challenge
+  (SafeRoute), importing prior work from Sushrut-Kale/metrodemo and extending it
+  with the Nirbhaya Sentinel workflow. It separates deterministic consent and
+  five-role verification state machines from optional multimodal Gemini civic
+  drafting, includes EXIF-stripped image processing, explicitly surfaces unknown
+  corridor conditions, and provides an auditable SafetyBench and Firebase
+  Emulator policy harness.

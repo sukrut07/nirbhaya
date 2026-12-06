@@ -607,6 +607,9 @@
         "llms.txt",
         "llms-full.txt",
         "ROBOT.md",
+        "ai.txt",
+        "humans.txt",
+        ".well-known/security.txt",
         "frontend/web/public/evidence-summary.md"
       ],
       "tests": [

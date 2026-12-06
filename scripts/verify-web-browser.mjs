@@ -153,9 +153,17 @@ async function run() {
 
   for (const [route, contentType, expected] of [
     ['/llms.txt', /text\/plain/, '[Evidence brief](/evidence-summary.md)'],
+    ['/.well-known/llms.txt', /text\/plain/, '# Nirbhaya'],
     ['/llms-full.txt', /text\/plain/, '# Nirbhaya full project guide'],
+    ['/.well-known/llms-full.txt', /text\/plain/, '# Nirbhaya full project guide'],
     ['/robots.txt', /text\/plain/, 'Disallow: /api/'],
     ['/robot.md', /text\/(plain|markdown)/, '# Nirbhaya crawler guide'],
+    ['/ROBOT.md', /text\/(plain|markdown)/, '# Nirbhaya crawler guide'],
+    ['/ai.txt', /text\/plain/, 'Canonical-Index: /llms.txt'],
+    ['/.well-known/ai.txt', /text\/plain/, 'Canonical-Index: /llms.txt'],
+    ['/humans.txt', /text\/plain/, 'Nirbhaya'],
+    ['/.well-known/security.txt', /text\/plain/, 'Contact:'],
+    ['/security.txt', /text\/plain/, 'Contact:'],
     ['/evidence-summary.md', /text\/(plain|markdown)/, 'Try one report from start to finish'],
     ['/project-manifest.json', /application\/json/, '"problemStatement"'],
     ['/openapi.json', /application\/json/, '"3.1.0"'],

@@ -3,7 +3,7 @@ import { BookOpen, ExternalLink, FileCode2, Shield } from 'lucide-react';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { Badge, Card, LinkButton } from '@/components/ui/Primitives';
 
-const REPO = 'https://github.com/Sushrut-Kale/metrodemo/blob/main';
+const REPO = 'https://github.com/sukrut07/nirbhaya/blob/main';
 
 interface DocSection {
   slug: string;
@@ -187,11 +187,15 @@ export function DocsPortalPage() {
               ['llms.txt', '/llms.txt', 'Concise LLM index'],
               ['llms-full.txt', '/llms-full.txt', 'Consolidated project guide'],
               ['ROBOT.md', '/robot.md', 'Crawler & evidence index'],
+              ['ai.txt', '/ai.txt', 'AI evaluator policy'],
+              ['humans.txt', '/humans.txt', 'Provenance & stack'],
+              ['security.txt', '/.well-known/security.txt', 'RFC 9116 security policy'],
               ['robots.txt', '/robots.txt', 'Web crawler policy'],
               ['PROJECT_MANIFEST.json', '/project-manifest.json', 'Structured metadata'],
               ['openapi.json', '/openapi.json', 'OpenAPI 3.1 contract'],
               ['FEATURES.json', '/evidence/features.json', '24 canonical capabilities'],
               ['EVALUATION.json', '/evidence/evaluation.json', 'Recorded test runs'],
+              ['evidence-summary.md', '/evidence-summary.md', 'Evaluation walkthrough brief'],
             ].map(([label, href, desc]) => (
               <a
                 key={label}
@@ -207,7 +211,7 @@ export function DocsPortalPage() {
             <span className="inline-flex items-center gap-1.5">
               <Shield className="h-3.5 w-3.5 text-[var(--sage)]" aria-hidden="true" /> Additional root docs:
             </span>
-            {['JUDGING_ALIGNMENT.md', 'INNOVATION.md', 'IMPACT.md', 'BUSINESS_MODEL.md', 'DEMO.md', 'MODEL_CARD.md', 'DATA_CARD.md', 'plan.md'].map((doc) => (
+            {['DEMO_GUIDE.md', 'FINAL_QA_REPORT.md', 'REQUIREMENTS_AUDIT.md', 'API_DOCUMENTATION.md', 'JUDGING_ALIGNMENT.md', 'INNOVATION.md', 'IMPACT.md', 'BUSINESS_MODEL.md', 'DEMO.md', 'MODEL_CARD.md', 'DATA_CARD.md', 'plan.md'].map((doc) => (
               <a key={doc} href={`${REPO}/${doc}`} target="_blank" rel="noreferrer" className="underline hover:text-[var(--primary)]">
                 {doc}
               </a>

@@ -6,6 +6,14 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/ROBOT.md",
+      "destination": "/robot.md"
+    },
+    {
+      "source": "/security.txt",
+      "destination": "/.well-known/security.txt"
+    },
+    {
       "source": "/((?!sitemap\\.xml$).*)",
       "destination": "/index.html"
     }

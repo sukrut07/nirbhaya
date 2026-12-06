@@ -100,14 +100,18 @@ if (process.argv.includes('--write')) {
 
 const rootDocs = [
   'README.md','AGENTS.md','GEMINI.md','SECURITY.md','CONTRIBUTING.md','THIRD_PARTY_NOTICES.md',
-  'API_AND_ROUTES.md','ARCHITECTURE.md','FEATURES_MATRIX.md','LICENSE','ROBOT.md','SECURITY_PRIVACY.md',
-  'TESTING_AND_QA.md','implementation.md','plan.md','llms.txt','llms-full.txt',
-  'JUDGING_ALIGNMENT.md','INNOVATION.md','IMPACT.md','BUSINESS_MODEL.md','DEMO.md','LIMITATIONS.md',
+  'API_AND_ROUTES.md','API_DOCUMENTATION.md','ARCHITECTURE.md','FEATURES_MATRIX.md','LICENSE','ROBOT.md','SECURITY_PRIVACY.md',
+  'TESTING_AND_QA.md','FINAL_QA_REPORT.md','REQUIREMENTS_AUDIT.md','implementation.md','plan.md','llms.txt','llms-full.txt',
+  'JUDGING_ALIGNMENT.md','INNOVATION.md','IMPACT.md','BUSINESS_MODEL.md','DEMO.md','DEMO_GUIDE.md','LIMITATIONS.md',
   'MODEL_CARD.md','DATA_CARD.md','CHANGELOG.md',
 ];
-const rootExtraFiles = ['CITATION.cff', 'robots.txt', 'sitemap.xml', 'openapi.json'];
+const rootExtraFiles = ['CITATION.cff', 'robots.txt', 'sitemap.xml', 'openapi.json', 'ai.txt', 'humans.txt', '.well-known/security.txt'];
 for (const file of rootExtraFiles) {
   if (!existsSync(file)) throw new Error('Missing required root file: ' + file);
+}
+const securityTxt = readFileSync('.well-known/security.txt', 'utf8');
+if (!securityTxt.includes('Contact:') || !securityTxt.includes('Expires:')) {
+  throw new Error('.well-known/security.txt must include RFC 9116 Contact and Expires fields.');
 }
 const sitemapText = readFileSync('sitemap.xml', 'utf8');
 for (const restricted of ['/api/', '/dashboard', '/institution/', '/private-note', '/evidence']) {

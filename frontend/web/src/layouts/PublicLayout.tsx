@@ -160,6 +160,8 @@ export function PublicLayout({ children, appearance }: { children: React.ReactNo
                 <li><Link to="/roadmap">Product roadmap</Link></li>
                 <li><a href="/evidence-summary.md">Evaluation brief</a></li>
                 <li><a href="/llms.txt">AI index (llms.txt)</a></li>
+                <li><a href="/robot.md">Crawler guide (robot.md)</a></li>
+                <li><a href="/ai.txt">AI crawler policy (ai.txt)</a></li>
               </ul>
             </div>
             <div>

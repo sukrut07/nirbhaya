@@ -7,7 +7,7 @@ import { PublicLayout } from '@/layouts/PublicLayout';
 import { Badge, Card, LinkButton, StatusNotice } from '@/components/ui/Primitives';
 import { nirbhayaApi, resolveBackendUrl } from '@/services/api';
 
-const REPO_URL = 'https://github.com/Sushrut-Kale/metrodemo';
+const REPO_URL = 'https://github.com/sukrut07/nirbhaya';
 
 export function EvaluationPortalPage() {
   const { data: sys, isError: sysError, error: sysErr, refetch } = useQuery({

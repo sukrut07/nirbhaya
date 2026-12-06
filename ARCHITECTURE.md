@@ -211,7 +211,7 @@ flowchart LR
 ### 3.11 Dual-Target Deployment Architecture
 ```mermaid
 flowchart LR
-    GitHub["GitHub Source (Sushrut-Kale/metrodemo)"] --> StaticSPA["Vercel Hosting (frontend/web/dist SPA)"]
+    GitHub["GitHub Source (sukrut07/nirbhaya)"] --> StaticSPA["Vercel Hosting (frontend/web/dist SPA)"]
     GitHub --> CloudRun["Google Cloud Run (Dockerfile -> dist/prototype/server.js)"]
     GitHub --> Firebase["Firebase Gen 2 Functions (src/index.ts) + Hosting + Rules"]
     StaticSPA -->|HTTPS API + Auth| Firebase

@@ -22,9 +22,14 @@ Allow: /evaluation
 Allow: /roadmap
 Allow: /evidence/
 Allow: /prototype-assets/
+Allow: /.well-known/
 Allow: /llms.txt
 Allow: /llms-full.txt
 Allow: /robot.md
+Allow: /ROBOT.md
+Allow: /ai.txt
+Allow: /humans.txt
+Allow: /security.txt
 Allow: /evidence-summary.md
 Allow: /project-manifest.json
 Allow: /openapi.json

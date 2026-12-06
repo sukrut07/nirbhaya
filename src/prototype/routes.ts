@@ -23,6 +23,10 @@ const allowedFiles = new Map<string, string>([
   ['openapi.json', 'docs/prototype.openapi.json'],
   ['architecture.md', 'docs/ARCHITECTURE.md'],
   ['demo.md', 'docs/DEMO.md'],
+  ['demo-guide.md', 'DEMO_GUIDE.md'],
+  ['api-docs.md', 'API_DOCUMENTATION.md'],
+  ['sentinel-qa.md', 'FINAL_QA_REPORT.md'],
+  ['requirements-audit.md', 'REQUIREMENTS_AUDIT.md'],
   ['judging.md', 'docs/JUDGING_ALIGNMENT.md'],
   ['evaluation.md', 'docs/AI_EVALUATION.md'],
   ['limitations.md', 'docs/LIMITATIONS.md'],
@@ -121,7 +125,13 @@ export function createPrototypeRouter(options: RouterOptions = {}) {
   const links = [
     ['Evaluation brief', '/evidence-summary.md', 'A reproducible civic workflow and its limits.'],
     ['Evaluation', '/evaluation', 'Feature register and recorded verification.'],
+    ['Crawler guide', '/robot.md', 'Repository layout and claim-to-evidence directory.'],
+    ['AI policy', '/ai.txt', 'AI evaluator allowances and non-inference boundaries.'],
+    ['Contributors & stack', '/humans.txt', 'Team provenance, prior-work disclosure, and standards.'],
+    ['Security policy', '/.well-known/security.txt', 'RFC 9116 security contact and policy.'],
     ['Demo', '/evidence/demo.md', 'Sample inputs, sandbox roles, and the expected result.'],
+    ['Sentinel QA report', '/evidence/sentinel-qa.md', 'Latest local Sentinel browser, unit, export, and a11y checks.'],
+    ['Requirements audit', '/evidence/requirements-audit.md', 'R01–R20 requirement traceability and remaining work.'],
     ['Judging alignment', '/evidence/judging.md', 'Evidence mapped to the published event rubric.'],
     ['Architecture', '/evidence/architecture.md', 'Components, policies, and data flow.'],
     ['OpenAPI', '/evidence/openapi.json', 'Sandbox API contract.'],
@@ -130,18 +140,49 @@ export function createPrototypeRouter(options: RouterOptions = {}) {
     ['Full text documentation', '/llms-full.txt', 'Selected project docs and the evaluation brief.'],
   ];
 
-  router.get('/llms.txt', (_req, res) => {
+  const sendLlmsTxt = (_req: Request, res: Response) => {
     const index = links.map(([name, url, summary]) => `- [${name}](${base ?? ''}${url}): ${summary}`).join('\n');
     const rootIndex = readFileSync(path.join(ROOT, 'llms.txt'), 'utf8').trimEnd();
     res.type('text/plain').send(`${rootIndex}\n\n## On this site\n\n${index}\n`);
-  });
-  router.get('/llms-full.txt', (_req, res) => res.type('text/plain').sendFile(path.join(ROOT, 'llms-full.txt')));
-  router.get('/robot.md', (_req, res) => res.type('text/plain').sendFile(path.join(ROOT, 'ROBOT.md')));
+  };
+  const sendSecurityTxt = (_req: Request, res: Response) => {
+    const raw = readFileSync(path.join(ROOT, '.well-known', 'security.txt'), 'utf8');
+    const body = base ? raw.replace(/^Canonical: .*$/m, `Canonical: ${base}/.well-known/security.txt`) : raw;
+    res.type('text/plain').send(body);
+  };
+
+  router.get(['/llms.txt', '/.well-known/llms.txt'], sendLlmsTxt);
+  router.get(['/llms-full.txt', '/.well-known/llms-full.txt'], (_req, res) => res.type('text/plain').sendFile(path.join(ROOT, 'llms-full.txt')));
+  router.get(['/robot.md', '/ROBOT.md'], (_req, res) => res.type('text/plain').sendFile(path.join(ROOT, 'ROBOT.md')));
+  router.get(['/ai.txt', '/.well-known/ai.txt'], (_req, res) => res.type('text/plain').sendFile(path.join(ROOT, 'ai.txt')));
+  router.get('/humans.txt', (_req, res) => res.type('text/plain').sendFile(path.join(ROOT, 'humans.txt')));
+  router.get(['/.well-known/security.txt', '/security.txt'], sendSecurityTxt);
   router.get('/project-manifest.json', (_req, res) => res.type('application/json').sendFile(path.join(ROOT, 'PROJECT_MANIFEST.json')));
   router.get('/openapi.json', (_req, res) => res.type('application/json').sendFile(path.join(ROOT, 'openapi.json')));
   router.get('/evidence-summary.md', (_req, res) => res.type('text/plain').sendFile(path.join(DISCOVERY, 'evidence-summary.md')));
   router.get('/robots.txt', (_req, res) => {
-    res.type('text/plain').send(`User-agent: *\nDisallow: /api/\nDisallow: /prototype\nDisallow: /dashboard\nDisallow: /institution/\nDisallow: /legacy\nDisallow: /pilot-dashboard.html\nAllow: /prototype-assets/\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);
+    res.type('text/plain').send([
+      'User-agent: *',
+      'Disallow: /api/',
+      'Disallow: /prototype',
+      'Disallow: /dashboard',
+      'Disallow: /institution/',
+      'Disallow: /legacy',
+      'Disallow: /pilot-dashboard.html',
+      'Allow: /prototype-assets/',
+      'Allow: /.well-known/',
+      'Allow: /llms.txt',
+      'Allow: /llms-full.txt',
+      'Allow: /robot.md',
+      'Allow: /ROBOT.md',
+      'Allow: /ai.txt',
+      'Allow: /humans.txt',
+      'Allow: /security.txt',
+      'Allow: /evidence-summary.md',
+      'Allow: /project-manifest.json',
+      'Allow: /openapi.json',
+      ...(base ? [`Sitemap: ${base}/sitemap.xml`] : []),
+    ].join('\n') + '\n');
   });
   router.get('/sitemap.xml', (_req, res) => {
     if (!base) return res.status(404).type('text/plain').send('The canonical HTTPS origin is not configured.\n');
