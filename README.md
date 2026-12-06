@@ -4,11 +4,63 @@
 
 Nirbhaya is a privacy-conscious women's solidarity, informed urban mobility, emergency coordination, and civic accountability ecosystem built around Pune urban corridors and the Pune Metro network (**Build with Gemini — Pune Metro Edition · Problem Statement: SafeRoute — Safer Journeys, Stronger Communities**).
 
-**Repository:** <https://github.com/Sushrut-Kale/metrodemo>  
+**Repository:** <https://github.com/sukrut07/nirbhaya>
+
 **Live Public Deployment:** `null` (verified locally on localhost & Firebase Emulators; Vercel / Cloud Run / Firebase deployment targets configured and awaiting authorized origin)  
 **Interactive Local Sandboxes:** `http://localhost:5173/demo` (React SPA) · `http://localhost:8080/prototype` (Standalone container) · `http://localhost:5173/evaluation` (Evaluation dashboard)
 
 ---
+
+Try the [Sentinel field-note walkthrough](DEMO_GUIDE.md) to move from a commuter observation to a reviewed sandbox report.
+
+## Try Nirbhaya locally
+
+Use Node.js 24, npm and Java 21 or later for the Firebase emulators. From the repository root, run:
+
+```sh
+npm ci
+npm --prefix frontend/web ci
+npm run dev
+```
+
+Open [the homepage](http://localhost:5173/) and select **Preview a field note**. Choose a fictional example and open it in Sentinel. On phones, the public bottom bar provides Home, Community, Sentinel, Safety and Guide shortcuts. Guide offers a three-stop walkthrough. Cards appear as you scroll and respect the device’s reduced-motion setting.
+
+### From field note to civic action
+
+```mermaid
+flowchart LR
+    A[Describe a route condition] --> B{Draft method}
+    B -->|Manual entry| C[Review observation and unknowns]
+    B -->|Gemini configured| D[Text and optional image]
+    D --> E[Validate structured draft]
+    E --> C
+    C -->|Commuter submits| F[Sandbox report queue]
+    F --> G[Moderator review]
+    G --> H[Neighbour confirmation]
+    H --> I[Officer records corrective action]
+    I --> J[Independent closure review]
+```
+
+Voice notes support local recording and playback. The commuter chooses which details to enter into the report. The queue includes case history and a downloadable observation record.
+
+### Where data goes
+
+```mermaid
+flowchart TD
+    Web[React frontend] --> Demo[Sentinel demo]
+    Web --> Product[Personal and institutional workspaces]
+    Demo -->|Sandbox session cookie| Civic[Isolated civic API]
+    Civic --> Store[Memory or dedicated prototype Firestore]
+    Civic -->|Optional draft request| AI[Gemini]
+    Product -->|Firebase Auth token| API[Product API]
+    API --> DB[Product Firestore]
+```
+
+The [demo guide](DEMO_GUIDE.md), [QA report](FINAL_QA_REPORT.md) and [requirements audit](REQUIREMENTS_AUDIT.md) describe the reproducible workflow, tested behavior and provider limitations.
+
+### Project history
+
+This repository imports the work of Sushrut Kale and sukrut07 from [the original project at the import revision](https://github.com/Sushrut-Kale/metrodemo/tree/a08847f). Codex assisted with the frontend changes, browser verification and documentation.
 
 ## Navigation & Evaluation Index
 
