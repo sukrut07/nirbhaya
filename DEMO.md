@@ -88,7 +88,7 @@ Demonstrates EN/MR/HI localization, honest voice simulation, and authenticated p
 ## Captured Visual Verification Artifacts
 
 Playwright browser verification saves updated renders under `artifacts/web-screenshots/`:
-- Hero 3D & Landing Desktop: [00-landing-hero.png](artifacts/web-screenshots/00-landing-hero.png) · [01-landing-desktop.png](artifacts/web-screenshots/01-landing-desktop.png)
-- Consumer Dashboard & Map Explorer: [02-dashboard-desktop.png](artifacts/web-screenshots/02-dashboard-desktop.png) · [03-map-and-radar-desktop.png](artifacts/web-screenshots/03-map-and-radar-desktop.png)
-- Sandbox & Dark Institutional View: [04-demo-sandbox.png](artifacts/web-screenshots/04-demo-sandbox.png) · [05-institution-dark.png](artifacts/web-screenshots/05-institution-dark.png)
-- Mobile (`390px`) & Safety Drawer: [06-landing-mobile.png](artifacts/web-screenshots/06-landing-mobile.png) · [07-dashboard-mobile.png](artifacts/web-screenshots/07-dashboard-mobile.png) · [13-safety-drawer.png](artifacts/web-screenshots/13-safety-drawer.png) · [14-nearby-mobile.png](artifacts/web-screenshots/14-nearby-mobile.png)
+- Hero 3D & Landing Desktop: `artifacts/web-screenshots/00-landing-hero.png`, `artifacts/web-screenshots/01-landing-desktop.png`
+- Consumer Dashboard & Map Explorer: `artifacts/web-screenshots/02-dashboard-desktop.png`, `artifacts/web-screenshots/03-map-and-radar-desktop.png`
+- Sandbox & Dark Institutional View: `artifacts/web-screenshots/04-demo-sandbox.png`, `artifacts/web-screenshots/05-institution-dark.png`
+- Mobile (`390px`) & Safety Drawer: `artifacts/web-screenshots/06-landing-mobile.png`, `artifacts/web-screenshots/07-dashboard-mobile.png`, `artifacts/web-screenshots/13-safety-drawer.png`, `artifacts/web-screenshots/14-nearby-mobile.png`

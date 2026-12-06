@@ -4,39 +4,27 @@
     "app": {
       "root": ".",
       "framework": "express",
-      "runtime": "nodejs22.x",
       "entrypoint": "src/app.ts",
       "installCommand": "npm ci",
-      "buildCommand": "npm run build",
-      "functions": {
-        "src/app.ts": {
-          "includeFiles": "{public/**,docs/**,evaluation/**,frontend/web/public/evidence-summary.md,*.json,*.md,*.txt,.well-known/**}"
-        }
-      }
+      "buildCommand": "npm run build"
     },
     "web": {
       "root": "frontend/web",
       "framework": "vite",
       "installCommand": "npm ci --include=dev",
       "buildCommand": "VITE_SAME_ORIGIN_API=true npm run build",
-      "outputDirectory": "dist",
-      "rewrites": [
-        {
-          "source": "/((?!assets/|evidence/|prototype-assets/|.*\\..*).*)",
-          "destination": "/index.html"
-        }
-      ]
+      "outputDirectory": "dist"
     }
   },
   "rewrites": [
     {
-      "source": "/health",
+      "source": "/api/(.*)",
       "destination": {
         "service": "app"
       }
     },
     {
-      "source": "/api/(.*)",
+      "source": "/health",
       "destination": {
         "service": "app"
       }
@@ -48,13 +36,13 @@
       }
     },
     {
-      "source": "/prototype-assets/(.*)",
+      "source": "/prototype/(.*)",
       "destination": {
         "service": "app"
       }
     },
     {
-      "source": "/evidence/(.*)",
+      "source": "/prototype-assets/(.*)",
       "destination": {
         "service": "app"
       }
@@ -72,17 +60,129 @@
       }
     },
     {
-      "source": "/ROBOT.md",
+      "source": "/demo",
       "destination": {
         "service": "web",
-        "path": "/robot.md"
+        "path": "/index.html"
       }
     },
     {
-      "source": "/security.txt",
+      "source": "/demo/(.*)",
       "destination": {
         "service": "web",
-        "path": "/.well-known/security.txt"
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/evaluation",
+      "destination": {
+        "service": "web",
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/docs",
+      "destination": {
+        "service": "web",
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/docs/(.*)",
+      "destination": {
+        "service": "web",
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/dashboard",
+      "destination": {
+        "service": "web",
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/dashboard/(.*)",
+      "destination": {
+        "service": "web",
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/institution",
+      "destination": {
+        "service": "web",
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/institution/(.*)",
+      "destination": {
+        "service": "web",
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/about",
+      "destination": {
+        "service": "web",
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/features",
+      "destination": {
+        "service": "web",
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/community/(.*)",
+      "destination": {
+        "service": "web",
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/institutions",
+      "destination": {
+        "service": "web",
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/resources",
+      "destination": {
+        "service": "web",
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/roadmap",
+      "destination": {
+        "service": "web",
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/login",
+      "destination": {
+        "service": "web",
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/register",
+      "destination": {
+        "service": "web",
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/onboarding",
+      "destination": {
+        "service": "web",
+        "path": "/index.html"
       }
     },
     {
@@ -90,34 +190,6 @@
       "destination": {
         "service": "web"
       }
-    }
-  ],
-  "headers": [
-    {
-      "source": "/assets/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    },
-    {
-      "source": "/(.*)",
-      "headers": [
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        },
-        {
-          "key": "X-Frame-Options",
-          "value": "DENY"
-        },
-        {
-          "key": "Referrer-Policy",
-          "value": "strict-origin-when-cross-origin"
-        }
-      ]
     }
   ]
 }

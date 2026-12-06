@@ -1836,9 +1836,25 @@
       }
     },
     "/api/prototype/sentinel/smoke": {
-      "get": {
+      "post": {
         "operationId": "smokeSentinelGemini",
         "summary": "Check live Gemini Sentinel model configuration and smoke status",
+        "security": [
+          {
+            "sandbox": []
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Sentinel smoke diagnostic",
@@ -1846,6 +1862,26 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SentinelSmokeResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sandbox cookie missing or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }

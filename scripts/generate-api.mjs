@@ -133,9 +133,10 @@ const api = {
       requestBody:body('SentinelActionExecute',{ actionType:'generate_private_incident_record', requestId:'79d4cc3a-1b7c-4f25-a2de-b7021c9c8711' }),
       responses:{ 200:response('Executed Sentinel action and updated workspace','SentinelIncidentResult'),...errors, 404:response('Incident not found','Error') },
     } },
-    [base + '/sentinel/smoke']: { get: {
-      operationId:'smokeSentinelGemini', summary:'Check live Gemini Sentinel model configuration and smoke status',
-      responses:{ 200:response('Sentinel smoke diagnostic','SentinelSmokeResult'), 503:response('Configured Gemini smoke failed','SentinelSmokeResult') },
+    [base + '/sentinel/smoke']: { post: {
+      operationId:'smokeSentinelGemini', summary:'Check live Gemini Sentinel model configuration and smoke status', security:cookie,
+      requestBody:{ required:false, content:json({ type:'object', maxProperties:0 }) },
+      responses:{ 200:response('Sentinel smoke diagnostic','SentinelSmokeResult'), 401:errors[401], 429:errors[429], 503:response('Configured Gemini smoke failed','SentinelSmokeResult') },
     } },
   },
   components:{ schemas,securitySchemes:{ sandbox:{ type:'apiKey', in:'cookie', name:'nirbhaya_sandbox' } } },
